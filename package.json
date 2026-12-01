@@ -10,6 +10,7 @@
     "canva-auth": "node src/canvaAuth.js",
     "pinterest-auth": "node src/pinterestAuth.js",
     "facebook-redo": "node src/facebookRedo.js",
+    "facebook-test": "node src/facebookTest.js",
     "organize-covers": "node src/organizeCoverPool.js",
     "organize-drive": "node src/organizeDriveDuplicates.js",
     "organize-music": "node src/musicVault.js",
