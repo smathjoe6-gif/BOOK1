@@ -1,20 +1,22 @@
-// Facebook Page token test (Graph API). Run on the Mac:
-//   npm run facebook-test                       check the token + page, list newest comments (changes nothing)
-//   npm run facebook-test -- --post             make ONE small test post on the page, then delete it
-//   npm run facebook-test -- --reply "text"     reply to the newest comment on the page's recent posts
-// Token comes from FACEBOOK_PAGE_TOKEN in .env (a never-expiring PAGE token). Nothing is printed that is secret.
+// Facebook token test (Graph API). Run on the Mac:
+//   npm run facebook-test                                   check the token, list every page it can manage, read newest comments (changes nothing)
+//   npm run facebook-test -- --page "Music Production" --post   one small test post on that page, then delete it
+//   npm run facebook-test -- --page "Music Production" --reply "text"   reply to the newest comment on that page
+// FACEBOOK_PAGE_TOKEN in .env can be a never-expiring USER token (then every page you manage is found through
+// /me/accounts and each page's own token is used) or a single PAGE token. Nothing secret is printed.
 import 'dotenv/config';
 
 const GRAPH = process.env.FACEBOOK_GRAPH_URL || 'https://graph.facebook.com/v21.0';
 const TOKEN = process.env.FACEBOOK_PAGE_TOKEN || '';
 const args = process.argv.slice(2);
 const doPost = args.includes('--post');
-const replyIdx = args.indexOf('--reply');
-const replyText = replyIdx >= 0 ? (args[replyIdx + 1] || '').trim() : '';
+const argAfter = (flag) => { const i = args.indexOf(flag); return i >= 0 ? (args[i + 1] || '').trim() : ''; };
+const replyText = argAfter('--reply');
+const pageWanted = argAfter('--page').toLowerCase();
 
-async function graph(path, { method = 'GET', params = {} } = {}) {
+async function graph(token, path, { method = 'GET', params = {} } = {}) {
   const url = new URL(`${GRAPH}/${path}`);
-  const body = new URLSearchParams({ access_token: TOKEN, ...params });
+  const body = new URLSearchParams({ access_token: token, ...params });
   let res;
   if (method === 'GET') {
     body.forEach((v, k) => url.searchParams.set(k, v));
@@ -30,49 +32,70 @@ async function graph(path, { method = 'GET', params = {} } = {}) {
   return json;
 }
 
+// Pages this token can act as: [{ id, name, token }]
+async function findPages() {
+  const me = await graph(TOKEN, 'me', { params: { fields: 'id,name' } });
+  let pages = [];
+  try {
+    const acc = await graph(TOKEN, 'me/accounts', { params: { fields: 'id,name,access_token', limit: '50' } });
+    pages = (acc.data || []).filter((p) => p.access_token).map((p) => ({ id: p.id, name: p.name, token: p.access_token }));
+  } catch { /* a page token has no accounts list: it IS the page */ }
+  if (pages.length) {
+    console.log(`Token works for "${me.name}" and manages ${pages.length} page(s): ${pages.map((p) => p.name).join(', ')}`);
+    return pages;
+  }
+  console.log(`Token works. It is a single Page token for "${me.name}" (id ${me.id}).`);
+  return [{ id: me.id, name: me.name, token: TOKEN }];
+}
+
+async function newestOtherComment(page) {
+  const posts = await graph(page.token, `${page.id}/posts`, { params: { fields: 'id,message,created_time', limit: '5' } });
+  let newest = null;
+  for (const p of posts.data || []) {
+    const c = await graph(page.token, `${p.id}/comments`, { params: { fields: 'id,message,from,created_time', order: 'reverse_chronological', limit: '5' } });
+    for (const cm of c.data || []) {
+      if (cm.from && String(cm.from.id) === String(page.id)) continue; // our own reply
+      if (!newest || cm.created_time > newest.created_time) newest = cm;
+    }
+  }
+  return { postCount: (posts.data || []).length, newest };
+}
+
 async function main() {
   if (!TOKEN) {
     console.error('FACEBOOK_PAGE_TOKEN is empty in .env. Save it first, then run again.');
     process.exit(1);
   }
   console.log(`Token length: ${TOKEN.length} characters`);
-
-  // 1) Who is this token? (a Page token returns the Page itself)
-  const page = await graph('me', { params: { fields: 'id,name' } });
-  console.log(`OK 1/3 token works. Page: "${page.name}" (id ${page.id})`);
-  if (!/music|studio|gk|legend/i.test(page.name)) {
-    console.log('   Note: this does not look like the "Music Production Studio" page. Check you copied the PAGE token, not a user token.');
+  const pages = await findPages();
+  const chosen = pageWanted ? pages.filter((p) => p.name.toLowerCase().includes(pageWanted)) : [];
+  if ((doPost || replyText) && chosen.length !== 1) {
+    console.error(`--post / --reply need ONE page: add --page "part of the page name". Found ${chosen.length} match(es) for "${pageWanted}".`);
+    process.exit(1);
   }
 
-  // 2) Can we read recent posts + comments?
-  const posts = await graph(`${page.id}/posts`, { params: { fields: 'id,message,created_time', limit: '5' } });
-  console.log(`OK 2/3 can read posts: ${posts.data?.length || 0} recent post(s)`);
-  let newest = null;
-  for (const p of posts.data || []) {
-    const c = await graph(`${p.id}/comments`, { params: { fields: 'id,message,from,created_time', order: 'reverse_chronological', limit: '5' } });
-    for (const cm of c.data || []) {
-      if (cm.from && String(cm.from.id) === String(page.id)) continue; // our own reply
-      if (!newest || cm.created_time > newest.created_time) newest = { ...cm, postId: p.id };
+  for (const page of pages) {
+    try {
+      const { postCount, newest } = await newestOtherComment(page);
+      console.log(`READ OK  "${page.name}": ${postCount} recent post(s); newest comment from someone else: ${newest ? `"${(newest.message || '').slice(0, 60)}"` : 'none'}`);
+    } catch (e) {
+      console.log(`READ FAIL "${page.name}": ${e.message}`);
     }
   }
-  if (newest) {
-    console.log(`OK 3/3 can read comments. Newest comment (not ours): "${(newest.message || '').slice(0, 80)}" (id ${newest.id})`);
-  } else {
-    console.log('OK 3/3 comments readable, but no comments from other people found on the 5 newest posts.');
-  }
 
-  if (doPost) {
+  const page = chosen[0];
+  if (page && doPost) {
     const msg = `Test post from GK Legend Studio pipe, ${new Date().toISOString()} (will be deleted)`;
-    const made = await graph(`${page.id}/feed`, { method: 'POST', params: { message: msg } });
-    console.log(`POST test: created post ${made.id}`);
-    await graph(made.id, { method: 'DELETE' });
+    const made = await graph(page.token, `${page.id}/feed`, { method: 'POST', params: { message: msg } });
+    console.log(`POST test on "${page.name}": created ${made.id}`);
+    await graph(page.token, made.id, { method: 'DELETE' });
     console.log('POST test: deleted it again. Posting works.');
   }
-
-  if (replyText) {
-    if (!newest) { console.log('REPLY test: no comment to reply to.'); return; }
-    const r = await graph(`${newest.id}/comments`, { method: 'POST', params: { message: replyText } });
-    console.log(`REPLY test: replied (reply id ${r.id}). Delete it by hand on Facebook if it was only a test.`);
+  if (page && replyText) {
+    const { newest } = await newestOtherComment(page);
+    if (!newest) { console.log(`REPLY test on "${page.name}": no comment from someone else to reply to.`); return; }
+    const r = await graph(page.token, `${newest.id}/comments`, { method: 'POST', params: { message: replyText } });
+    console.log(`REPLY test on "${page.name}": replied (id ${r.id}). Delete it by hand on Facebook if it was only a test.`);
   }
   console.log('Done.');
 }
