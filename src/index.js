@@ -17,6 +17,7 @@ import { autoAddToPlaylist } from './autoPlaylist.js';
 import { generateCaption, isLikelyDuplicateVariant, stripCollisionSuffix } from './autoCaption.js';
 import { getCoverImage } from './coverImage.js';
 import { replyToNewComments } from './comments.js';
+import { replyToFacebookComments } from './facebookComments.js';
 import { uploadToTikTok } from './tiktok.js';
 import { loadTikTokToken } from './tiktokAuth.js';
 import { queueTikTok, postNextQueuedTikTok } from './tiktokQueue.js';
@@ -573,6 +574,12 @@ async function checkOnce() {
     await replyToNewComments(auth);
   } catch (err) {
     console.error('Comment reply check failed:', err.message);
+  }
+
+  try {
+    await replyToFacebookComments();
+  } catch (err) {
+    console.error('Facebook comment reply check failed:', err.message);
   }
 
   try {
