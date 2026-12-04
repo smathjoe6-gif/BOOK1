@@ -187,6 +187,10 @@ export const config = {
   // let Buffer spread posts over each channel's own posting times.
   bufferPostMode: ['addToQueue', 'shareNext'].includes(process.env.BUFFER_POST_MODE) ? process.env.BUFFER_POST_MODE : 'shareNow',
   bufferInstagramType: process.env.BUFFER_INSTAGRAM_TYPE || 'reel',
+  facebookPageToken: process.env.FACEBOOK_PAGE_TOKEN || '',
+  metaDirectServices: process.env.META_DIRECT_SERVICES || '',
+  metaPostPages: process.env.META_POST_PAGES || '',
+  metaDirectStoriesOnly: process.env.META_DIRECT_STORIES_ONLY !== 'false',
   facebookStripLinks: process.env.FACEBOOK_STRIP_LINKS !== 'false',
   bufferFacebookType: process.env.BUFFER_FACEBOOK_TYPE || 'reel',
   bufferPinterestBoardId: process.env.BUFFER_PINTEREST_BOARD_ID || '',

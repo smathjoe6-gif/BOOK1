@@ -312,7 +312,7 @@ async function verifyDueBufferPosts() {
   if (retries) saveRetries(retries);
 }
 
-async function publicUrl(auth, fileId) {
+export async function publicUrl(auth, fileId) {
   const drive = google.drive({ version: 'v3', auth });
   await drive.permissions.create({ fileId, requestBody: { role: 'reader', type: 'anyone' } }, { timeout: 30000 });
   return `https://drive.google.com/uc?export=download&id=${fileId}`;
@@ -327,7 +327,11 @@ async function publicUrl(auth, fileId) {
 // Instagram 3x), the networks not yet done simply resume from the queue and
 // the ones already done are never repeated.
 export async function postToBuffer(auth, params, { force = false } = {}) {
-  const { fileId, name, title, caption, firstComment = '', coverUrl = '' } = params;
+  const { fileId, name, title, caption, firstComment = '', coverUrl = '', services: servicesOverride } = params;
+  if (servicesOverride && !servicesOverride.length) {
+    console.log(`Buffer: "${name}" has nothing left for Buffer (all its networks went direct).`);
+    return;
+  }
   const gapMs = config.bufferVideoGapMinutes * 60 * 1000;
   if (!force && seenBefore(name)) {
     console.log(`Buffer: "${name}" is a copy of a video already queued or sent in the last 48 h -- not posting it again.`);
@@ -345,7 +349,7 @@ export async function postToBuffer(auth, params, { force = false } = {}) {
   // Written before posting, so a restart mid-video never lets the next one jump in.
   if (gapMs > 0) fs.writeFileSync(LAST_VIDEO_PATH, JSON.stringify({ at: Date.now() }));
   const videoUrl = await publicUrl(auth, fileId);
-  const services = bufferServices();
+  const services = servicesOverride || bufferServices();
   const base = { fileId, name, title, caption, firstComment, coverUrl, attempts: 0, queuedAt: Date.now() };
   const pending = loadRetries().filter((r) => !(r.fileId === fileId && services.includes(r.service)));
   saveRetries([...pending, ...services.map((service) => ({ ...base, service }))]);

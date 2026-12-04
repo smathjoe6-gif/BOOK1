@@ -35,7 +35,8 @@ import { visualHashes, findVisualDuplicate, rememberVisual } from './visualDupes
 import { postDuePicture } from './pictureDrops.js';
 import { cleanBufferPosts } from './bufferClean.js';
 import { updateSocialQueueStatus } from './socialQueueStatus.js';
-import { bufferPostingEnabled, bufferServices, postToBuffer, postDeferredBuffer, retryFailedBufferPosts } from './bufferPost.js';
+import { bufferPostingEnabled, bufferServices, postToBuffer, postDeferredBuffer, retryFailedBufferPosts, publicUrl } from './bufferPost.js';
+import { metaDirectApplies, postVideoDirect } from './metaPost.js';
 
 // Independent test rollout of Pinterest posting for GK_TERMINAL videos,
 // capped at config.pinterestDailyLimit attempts per day while Joe's new
@@ -286,7 +287,18 @@ async function processVideoOnce(file) {
           console.error('Could not get a Pinterest cover image for the Buffer pin (posting without one):', err.message);
         }
       }
-      await postToBuffer(auth, { fileId: postFileId, name: file.name, title: row.title, caption, firstComment: engagementText, coverUrl });
+      // Direct Facebook / Instagram posting (src/metaPost.js): a network that posts direct is taken off the Buffer list.
+      let bufferList = viaBuffer;
+      if (metaDirectApplies(file.name)) {
+        try {
+          const directUrl = await publicUrl(auth, postFileId);
+          const direct = await postVideoDirect({ name: file.name, videoUrl: directUrl, title: row.title, caption });
+          bufferList = viaBuffer.filter((s) => !direct.includes(s));
+        } catch (err) {
+          console.error('Direct Meta posting failed (Buffer keeps those networks):', err.message);
+        }
+      }
+      await postToBuffer(auth, { fileId: postFileId, name: file.name, title: row.title, caption, firstComment: engagementText, coverUrl, services: bufferList });
     } catch (err) {
       console.error('Buffer posting failed (other posts above still stand):', err.message);
     }
