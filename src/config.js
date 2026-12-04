@@ -190,6 +190,7 @@ export const config = {
   facebookPageToken: process.env.FACEBOOK_PAGE_TOKEN || '',
   metaDirectServices: process.env.META_DIRECT_SERVICES || '',
   metaPostPages: process.env.META_POST_PAGES || '',
+  metaGapSeconds: Number(process.env.META_GAP_SECONDS || 60),
   metaDirectStoriesOnly: process.env.META_DIRECT_STORIES_ONLY !== 'false',
   facebookStripLinks: process.env.FACEBOOK_STRIP_LINKS !== 'false',
   bufferFacebookType: process.env.BUFFER_FACEBOOK_TYPE || 'reel',

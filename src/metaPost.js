@@ -92,6 +92,13 @@ async function postInstagram(page, { videoUrl, caption }) {
 
 // Returns the list of services that posted successfully on every wanted page, e.g. ['facebook'].
 // Never throws: problems are logged and the service simply stays on the Buffer list.
+let lastDirectPostAt = 0;
+async function waitForGap() {
+  const gapMs = Math.max(0, Number(config.metaGapSeconds) || 0) * 1000;
+  const wait = lastDirectPostAt + gapMs - Date.now();
+  if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+}
+
 export async function postVideoDirect({ name, videoUrl, title, caption }) {
   const token = config.facebookPageToken;
   const done = [];
@@ -113,9 +120,11 @@ export async function postVideoDirect({ name, videoUrl, title, caption }) {
       const key = `${name}|${service}|${page.id}`;
       if (state[key]) continue; // already posted (restart safety)
       try {
+        await waitForGap();
         const id = service === 'facebook'
           ? await postFacebook(page, { videoUrl, title, caption })
           : await postInstagram(page, { videoUrl, caption });
+        lastDirectPostAt = Date.now();
         state[key] = Date.now();
         saveState(state);
         console.log(`Direct ${service} "${page.name}": posted "${name}" (${id}).`);
