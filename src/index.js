@@ -18,6 +18,7 @@ import { generateCaption, isLikelyDuplicateVariant, stripCollisionSuffix } from 
 import { getCoverImage } from './coverImage.js';
 import { replyToNewComments } from './comments.js';
 import { replyToFacebookComments } from './facebookComments.js';
+import { replyToInstagramComments } from './instagramComments.js';
 import { uploadToTikTok } from './tiktok.js';
 import { loadTikTokToken } from './tiktokAuth.js';
 import { queueTikTok, postNextQueuedTikTok } from './tiktokQueue.js';
@@ -592,6 +593,12 @@ async function checkOnce() {
     await replyToFacebookComments();
   } catch (err) {
     console.error('Facebook comment reply check failed:', err.message);
+  }
+
+  try {
+    await replyToInstagramComments();
+  } catch (err) {
+    console.error('Instagram comment reply check failed:', err.message);
   }
 
   try {
