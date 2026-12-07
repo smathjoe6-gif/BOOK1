@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { config } from './config.js';
 import { stripLinksForFacebook } from './bufferPost.js';
+import { listPages } from './metaPages.js';
 
 const GRAPH = process.env.FACEBOOK_GRAPH_URL || 'https://graph.facebook.com/v21.0';
 const STATE_PATH = path.join(process.cwd(), 'meta-posted.json');
@@ -57,8 +58,8 @@ function saveState(s) {
 async function managedPages(token) {
   const wanted = String(config.metaPostPages || '').split(',').map((s) => s.trim().toLowerCase()).filter(Boolean);
   if (!wanted.length) return [];
-  const acc = await graph(token, 'me/accounts', { params: { fields: 'id,name,access_token', limit: '50' } });
-  return (acc.data || []).filter((p) => p.access_token && wanted.some((w) => p.name.toLowerCase().includes(w)));
+  const all = await listPages(graph, token);
+  return all.filter((p) => wanted.some((w) => String(p.name).toLowerCase().includes(w)));
 }
 
 async function postFacebook(page, { videoUrl, title, caption }) {
