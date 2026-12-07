@@ -81,6 +81,22 @@ async function main() {
     } catch (e) {
       console.log(`READ FAIL "${page.name}": ${e.message}`);
     }
+    try {
+      const info = await graph(page.token, page.id, { params: { fields: 'instagram_business_account{id,username}' } });
+      const ig = info.instagram_business_account;
+      if (!ig) { console.log(`INSTAGRAM "${page.name}": no Instagram account linked.`); continue; }
+      console.log(`INSTAGRAM "${page.name}": linked to @${ig.username} (posting possible).`);
+      try {
+        const media = await graph(page.token, `${ig.id}/media`, { params: { fields: 'id,comments_count', limit: '3' } });
+        const m = (media.data || [])[0];
+        if (m) { await graph(page.token, `${m.id}/comments`, { params: { fields: 'id', limit: '1' } }); }
+        console.log(`INSTAGRAM comments: can read (reply permission looks OK) -- ${(media.data || []).length} recent post(s).`);
+      } catch (e) {
+        console.log(`INSTAGRAM comments: cannot read yet (${e.message}). Needs instagram_manage_comments.`);
+      }
+    } catch (e) {
+      console.log(`INSTAGRAM "${page.name}": check failed (${e.message}).`);
+    }
   }
 
   const page = chosen[0];
