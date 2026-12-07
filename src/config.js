@@ -189,6 +189,8 @@ export const config = {
   bufferInstagramType: process.env.BUFFER_INSTAGRAM_TYPE || 'reel',
   facebookPageToken: process.env.FACEBOOK_PAGE_TOKEN || '',
   metaDirectServices: process.env.META_DIRECT_SERVICES || '',
+  instagramToken: process.env.INSTAGRAM_TOKEN || '',
+  instagramUserId: process.env.META_IG_USER_ID || '',
   metaPostPages: process.env.META_POST_PAGES || '',
   metaGapSeconds: Number(process.env.META_GAP_SECONDS || 60),
   metaDirectStoriesOnly: process.env.META_DIRECT_STORIES_ONLY !== 'false',

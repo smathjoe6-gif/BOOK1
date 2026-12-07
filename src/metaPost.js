@@ -31,8 +31,8 @@ export function metaDirectApplies(name) {
   return true;
 }
 
-async function graph(token, p, { method = 'GET', params = {} } = {}) {
-  const url = new URL(`${GRAPH}/${p}`);
+async function graphAt(base, token, p, { method = 'GET', params = {} } = {}) {
+  const url = new URL(`${base}/${p}`);
   const body = new URLSearchParams({ access_token: token, ...params });
   let res;
   if (method === 'GET') {
@@ -45,6 +45,12 @@ async function graph(token, p, { method = 'GET', params = {} } = {}) {
   if (!res.ok || json.error) throw new Error(`Meta ${res.status}: ${json.error?.message || 'unknown'}`);
   return json;
 }
+
+function graph(token, p, opts) { return graphAt(GRAPH, token, p, opts); }
+
+// Instagram-login tokens (start with "IG") talk to graph.instagram.com, other tokens to graph.facebook.com.
+const IG_GRAPH = process.env.INSTAGRAM_GRAPH_URL || 'https://graph.instagram.com/v21.0';
+function igGraph(token, p, opts) { return graphAt(String(token).startsWith('IG') ? IG_GRAPH : GRAPH, token, p, opts); }
 
 function loadState() {
   try { return JSON.parse(fs.readFileSync(STATE_PATH, 'utf8')); } catch { return {}; }
@@ -91,6 +97,28 @@ async function postInstagram(page, { videoUrl, caption }) {
   throw new Error('Instagram took too long to process the video');
 }
 
+// Instagram posting with its own token (INSTAGRAM_TOKEN, optional META_IG_USER_ID), no Facebook page needed.
+async function postInstagramWithToken({ videoUrl, caption }) {
+  const token = config.instagramToken;
+  const igId = config.instagramUserId || (await igGraph(token, 'me', { params: { fields: 'id' } })).id;
+  if (!igId) throw new Error('could not find the Instagram user id -- set META_IG_USER_ID in .env');
+  const container = await igGraph(token, `${igId}/media`, {
+    method: 'POST',
+    params: { media_type: 'REELS', video_url: videoUrl, caption: caption.slice(0, 2200) },
+  });
+  const waitMs = Number(process.env.META_IG_POLL_MS || 10000);
+  for (let i = 0; i < 30; i++) {
+    const st = await igGraph(token, container.id, { params: { fields: 'status_code' } });
+    if (st.status_code === 'FINISHED') {
+      const pub = await igGraph(token, `${igId}/media_publish`, { method: 'POST', params: { creation_id: container.id } });
+      return pub.id;
+    }
+    if (st.status_code === 'ERROR' || st.status_code === 'EXPIRED') throw new Error(`Instagram could not process the video (${st.status_code})`);
+    await new Promise((r) => setTimeout(r, waitMs));
+  }
+  throw new Error('Instagram took too long to process the video');
+}
+
 // Returns the list of services that posted successfully on every wanted page, e.g. ['facebook'].
 // Never throws: problems are logged and the service simply stays on the Buffer list.
 let lastDirectPostAt = 0;
@@ -117,14 +145,19 @@ export async function postVideoDirect({ name, videoUrl, title, caption }) {
   const state = loadState();
   for (const service of metaDirectServices()) {
     let ok = true;
-    for (const page of pages) {
+    const targets = service === 'instagram' && config.instagramToken
+      ? [{ id: 'ig-token', name: 'Instagram account', viaToken: true }]
+      : pages;
+    for (const page of targets) {
       const key = `${name}|${service}|${page.id}`;
       if (state[key]) continue; // already posted (restart safety)
       try {
         await waitForGap();
-        const id = service === 'facebook'
-          ? await postFacebook(page, { videoUrl, title, caption })
-          : await postInstagram(page, { videoUrl, caption });
+        const id = page.viaToken
+          ? await postInstagramWithToken({ videoUrl, caption })
+          : service === 'facebook'
+            ? await postFacebook(page, { videoUrl, title, caption })
+            : await postInstagram(page, { videoUrl, caption });
         lastDirectPostAt = Date.now();
         state[key] = Date.now();
         saveState(state);
