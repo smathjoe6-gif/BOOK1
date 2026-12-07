@@ -4,6 +4,7 @@
 //   npm run facebook-test -- --page "Music Production" --reply "text"   reply to the newest comment on that page
 // FACEBOOK_PAGE_TOKEN in .env can be a never-expiring USER token (then every page you manage is found through
 // /me/accounts and each page's own token is used) or a single PAGE token. Nothing secret is printed.
+import { listPages } from './metaPages.js';
 import 'dotenv/config';
 
 const GRAPH = process.env.FACEBOOK_GRAPH_URL || 'https://graph.facebook.com/v21.0';
@@ -37,8 +38,7 @@ async function findPages() {
   const me = await graph(TOKEN, 'me', { params: { fields: 'id,name' } });
   let pages = [];
   try {
-    const acc = await graph(TOKEN, 'me/accounts', { params: { fields: 'id,name,access_token', limit: '50' } });
-    pages = (acc.data || []).filter((p) => p.access_token).map((p) => ({ id: p.id, name: p.name, token: p.access_token }));
+    pages = (await listPages(graph, TOKEN)).map((p) => ({ id: p.id, name: p.name, token: p.access_token }));
   } catch { /* a page token has no accounts list: it IS the page */ }
   if (pages.length) {
     console.log(`Token works for "${me.name}" and manages ${pages.length} page(s): ${pages.map((p) => p.name).join(', ')}`);

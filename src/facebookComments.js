@@ -1,6 +1,7 @@
 // Automatic replies to new comments on the Facebook pages the FACEBOOK_PAGE_TOKEN can manage
 // (Buffer has no comment endpoints). Runs every cycle; replies once per comment.
 // FACEBOOK_REPLIES=false turns it off. Max FACEBOOK_REPLY_MAX (default 8) per cycle, newest comments only.
+import { listPages } from './metaPages.js';
 import fs from 'fs';
 import { writeReplyWithAI } from './omniroute.js';
 
@@ -43,8 +44,7 @@ export async function replyToFacebookComments() {
   const me = await graph(token, 'me', { params: { fields: 'id' } });
   let pages = [];
   try {
-    const acc = await graph(token, 'me/accounts', { params: { fields: 'id,name,access_token', limit: '50' } });
-    pages = (acc.data || []).filter((p) => p.access_token);
+    pages = await listPages(graph, token);
   } catch { /* single page token */ }
   if (!pages.length) pages = [{ id: me.id, name: 'page', access_token: token }];
 
