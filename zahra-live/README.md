@@ -1,0 +1,37 @@
+# Zahra live helper (step 2)
+
+You paste a viewer's comment, Zahra's brain (Gemini) writes the answer, you press Enter to show it.
+The answer goes into a text file that OBS shows on screen. Nothing is posted anywhere; there is no TikTok connection.
+
+## One-time setup on the Mac
+1. Open Google Drive, doc `GK_Zahra_Live_Agent_Brain_v5_COMPLETE_2026-12-14`, File > Download > Plain text (.txt).
+   Save it as `zahra-brain.txt` in this folder (`zahra-live`).
+2. The Gemini key is read from `~/gk-automation/.env` (`GEMINI_API_KEY`). It is never printed.
+3. Needs Node 18 or newer (your gk-automation already uses it). No `npm install`.
+
+## Run
+    cd ~/BOOK1/zahra-live      (or wherever the repo is on the Mac)
+    node zahra.cjs             safe mode: you press Enter before every answer is shown
+    node zahra.cjs --speak     also reads the English part aloud with the Mac voice
+    node zahra.cjs --auto      shows every answer at once (use only after you trust her)
+
+Type a comment as `Amina: ideas for my living room?` (or just the comment). `/quit` stops.
+At "Show it?": Enter = show, `n` = skip, or type your own words to show instead.
+
+## What it protects
+- Brain v5 is the system prompt, so all her rules apply (no prices, no brands, ideas only, ONE approved Somali line).
+- Any answer with a web link, a copyright line or a price is cleaned or replaced before it can be shown.
+- The Mac voice skips the approved Somali lines (it would mispronounce them). Say those yourself, or play your own clips.
+- `zahra-answer.txt` is overwritten with each shown answer, starting with `@name`.
+
+## OBS (not tested by Claude: menu names can differ by version)
+1. Sources > + > Text (FreeType2) > tick "Read from file" > choose `zahra-answer.txt`. Style it (size, colour, a dark box).
+2. Add her intro clip as a Media Source, and a still picture of Zahra for the rest of the live.
+3. Label the scene "AI character" in the live title or on screen.
+4. Start Virtual Camera in OBS. In TikTok LIVE Studio choose the OBS Virtual Camera as the camera.
+5. Test with a private/closed live first. Check TikTok's current rules for going live from a computer and for AI characters.
+
+## Not built yet
+- Reading TikTok comments automatically (no official TikTok way found; unofficial tools risk the account).
+- Letting her see the camera (the Gemini API can take pictures; later, and only after Joe decides).
+- Paid voice or avatar services: none used. Joe confirms every price first.
