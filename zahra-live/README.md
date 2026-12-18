@@ -35,3 +35,9 @@ At "Show it?": Enter = show, `n` = skip, or type your own words to show instead.
 - Reading TikTok comments automatically (no official TikTok way found; unofficial tools risk the account).
 - Letting her see the camera (the Gemini API can take pictures; later, and only after Joe decides).
 - Paid voice or avatar services: none used. Joe confirms every price first.
+
+## Voice test (free tier only)
+
+`node zahra-live/voice-test.cjs` reads one sentence with Gemini text-to-speech, saves `zahra-voice-test.wav` and plays it.
+`--voice Puck` picks another voice, `--list` shows names, `--text "..."` your own sentence.
+If Google answers 429 (free quota) or asks for billing, it says so and stops: never turn billing on (Joe's rule).
