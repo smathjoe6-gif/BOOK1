@@ -41,3 +41,9 @@ At "Show it?": Enter = show, `n` = skip, or type your own words to show instead.
 `node zahra-live/voice-test.cjs` reads one sentence with Gemini text-to-speech, saves `zahra-voice-test.wav` and plays it.
 `--voice Puck` picks another voice, `--list` shows names, `--text "..."` your own sentence.
 If Google answers 429 (free quota) or asks for billing, it says so and stops: never turn billing on (Joe's rule).
+
+## Voice in the live helper
+
+`node zahra-live/zahra.cjs --voice` (or `--voice Puck`) reads every shown answer aloud with Gemini's voice.
+The sound plays on the Mac; with the Multi-Output Device (speakers + BlackHole) as the Mac's output, OBS picks it up
+through Desktop Audio. A 429 / billing answer switches the voice off and Zahra continues as text only.

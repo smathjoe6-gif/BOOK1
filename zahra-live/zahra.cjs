@@ -8,6 +8,8 @@
  *   node zahra.cjs            asks you before every answer (safe, default)
  *   node zahra.cjs --auto     shows every answer without asking
  *   node zahra.cjs --speak    also reads the English part aloud with the Mac voice
+ *   node zahra.cjs --voice    reads it aloud with Gemini's voice (free tier; --voice Puck picks another)
+ *                             the sound plays on the Mac; with the Multi-Output Device it reaches OBS
  */
 const fs = require('fs');
 const os = require('os');
@@ -18,6 +20,9 @@ const { spawn } = require('child_process');
 const args = process.argv.slice(2);
 const AUTO = args.includes('--auto');
 const SPEAK = args.includes('--speak') || process.env.ZAHRA_SPEAK === 'true';
+const VI = args.indexOf('--voice');
+const GEM_VOICE = VI >= 0 ? (args[VI + 1] && !args[VI + 1].startsWith('--') ? args[VI + 1] : (process.env.ZAHRA_VOICE || 'Kore')) : '';
+const TTS_MODEL = process.env.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts';
 const BRAIN_FILE = process.env.ZAHRA_BRAIN_FILE || path.join(__dirname, 'zahra-brain.txt');
 const OUT_FILE = process.env.ZAHRA_OUT_FILE || path.join(__dirname, 'zahra-answer.txt');
 const MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
@@ -95,6 +100,47 @@ function say(text) {
   spawn('say', [t], { stdio: 'ignore' }).on('error', () => {});
 }
 
+let ttsOff = false; // set after a quota/billing answer: text only from then on, never a bill
+let playing = Promise.resolve();
+function wavOf(pcm, rate = 24000) {
+  const h = Buffer.alloc(44);
+  h.write('RIFF', 0); h.writeUInt32LE(36 + pcm.length, 4); h.write('WAVEfmt ', 8);
+  h.writeUInt32LE(16, 16); h.writeUInt16LE(1, 20); h.writeUInt16LE(1, 22);
+  h.writeUInt32LE(rate, 24); h.writeUInt32LE(rate * 2, 28); h.writeUInt16LE(2, 32); h.writeUInt16LE(16, 34);
+  h.write('data', 36); h.writeUInt32LE(pcm.length, 40);
+  return Buffer.concat([h, pcm]);
+}
+async function speakGemini(key, text) {
+  if (ttsOff) return;
+  if (process.platform !== 'darwin') { console.log('(voice playback needs a Mac)'); return; }
+  const t = speakable(text);
+  if (!t) return;
+  try {
+    const res = await fetch(`${BASE}/v1beta/models/${TTS_MODEL}:generateContent`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: t }] }],
+        generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: GEM_VOICE } } } },
+      }),
+    });
+    const body = await res.text();
+    if (!res.ok) {
+      if (res.status === 429 || res.status === 403 || /billing/i.test(body)) {
+        ttsOff = true;
+        console.log(`(voice stopped: Gemini answered ${res.status}. Text only from now on. Do NOT turn billing on.)`);
+      } else console.log(`(voice failed: ${res.status})`);
+      return;
+    }
+    const b64 = JSON.parse(body).candidates[0].content.parts.find(p => p.inlineData).inlineData.data;
+    const file = path.join(os.tmpdir(), `zahra-voice-${Date.now()}.wav`);
+    fs.writeFileSync(file, wavOf(Buffer.from(b64, 'base64')));
+    playing = playing.then(() => new Promise(r => {
+      spawn('afplay', [file], { stdio: 'ignore' }).on('close', () => { try { fs.unlinkSync(file); } catch {} r(); }).on('error', r);
+    }));
+  } catch (e) { console.log(`(voice failed: ${e.message})`); }
+}
+
 function makeLineReader() {
   const rl = readline.createInterface({ input: process.stdin });
   const queue = []; let waiter = null; let closed = false;
@@ -121,7 +167,7 @@ async function main() {
   const key = readKey();
   if (!key) { console.error('No GEMINI_API_KEY found (set it, or keep it in ~/gk-automation/.env).'); process.exit(1); }
 
-  console.log(`Zahra is ready (${AUTO ? 'AUTO: every answer is shown at once' : 'SAFE: you press Enter before each answer is shown'}${SPEAK ? ', speaking on' : ''}).`);
+  console.log(`Zahra is ready (${AUTO ? 'AUTO: every answer is shown at once' : 'SAFE: you press Enter before each answer is shown'}${SPEAK ? ', Mac voice on' : ''}${GEM_VOICE ? `, Gemini voice ${GEM_VOICE} on` : ''}).`);
   console.log('Type or paste a viewer comment as   name: comment   (or just the comment). Type /quit to stop.\n');
 
   const reader = makeLineReader();
@@ -157,6 +203,7 @@ async function main() {
     fs.writeFileSync(OUT_FILE, (name ? `@${name} ` : '') + finalText + '\n', 'utf8');
     console.log(`Shown -> ${OUT_FILE}\n`);
     if (SPEAK) say(finalText);
+    if (GEM_VOICE) speakGemini(key, finalText);
   }
   reader.close();
 }
