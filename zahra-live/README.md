@@ -47,3 +47,9 @@ If Google answers 429 (free quota) or asks for billing, it says so and stops: ne
 `node zahra-live/zahra.cjs --voice` (or `--voice Puck`) reads every shown answer aloud with Gemini's voice.
 The sound plays on the Mac; with the Multi-Output Device (speakers + BlackHole) as the Mac's output, OBS picks it up
 through Desktop Audio. A 429 / billing answer switches the voice off and Zahra continues as text only.
+
+## Answer clips with lip sync (`clip.cjs`)
+
+`node zahra-live/clip.cjs --video "<her clip>.mp4" --text "I cannot talk about prices. Please leave a comment." --name prices`
+makes Gemini's voice (free tier), loops her clip to fit, runs `lipsync` (MuseTalk, ~/gk-lipsync) and saves `zahra-live/clips/prices.mp4`.
+`--wav-only` makes only the voice file. For the live chat only: never put these clips in GK_DROP / GK_TERMINAL / GK_JING.
