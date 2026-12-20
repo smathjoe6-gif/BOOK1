@@ -10,6 +10,7 @@
  *
  *   node zahra-live/clip.cjs --video "/path/to/zahra-clip.mp4" --text "I cannot talk about prices. Please leave a comment." --name prices
  *   options: --voice Kore (default)   --wav-only (make only the voice file, skip the lip sync)
+ *            --lip-ref <json> / --gloss 0.35 / --no-lipref  (her real-lips colour reference; on by default when the file exists)
  */
 const fs = require('fs');
 const os = require('os');
@@ -24,6 +25,11 @@ const TEXT = opt('--text');
 const NAME = (opt('--name') || TEXT.slice(0, 30)).toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'clip';
 const VOICE = opt('--voice', 'Kore');
 const WAV_ONLY = args.includes('--wav-only');
+// Her real-lips colour reference made by the lip-sync session (20 Dec). Used automatically when the file exists,
+// so every clip gets her real lip colour and less gloss. `--no-lipref` turns it off.
+const LIPREF = opt('--lip-ref', path.join(os.homedir(), 'gk-lipsync', 'work', 'zahra_live_test', 'zahra_real_lips_ref.json'));
+const GLOSS = opt('--gloss', '0.35');
+const USE_LIPREF = !args.includes('--no-lipref');
 const MODEL = process.env.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts';
 const BASE = process.env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com';
 const OUT_DIR = path.join(__dirname, 'clips');
@@ -89,7 +95,9 @@ function die(msg, code = 1) { console.error('\n' + msg); process.exit(code); }
   if (loop.status !== 0) { fs.copyFileSync(VIDEO, src); console.log('   (ffmpeg could not trim the clip; using it as it is)'); }
 
   console.log('3/3 Moving her mouth with MuseTalk (a few minutes, leave the Mac alone)...');
-  const lip = run('lipsync', [src, wav], { stdio: 'inherit' });
+  const extra = USE_LIPREF && fs.existsSync(LIPREF) ? ['--lip-ref', LIPREF, '--gloss', GLOSS] : [];
+  console.log(extra.length ? `   using her real-lips colour reference (gloss ${GLOSS})` : '   WARNING: her real-lips reference was not found, so the lip colour may be pale. Tell Claude.');
+  const lip = run('lipsync', [src, wav, ...extra], { stdio: 'inherit' });
   if (lip.error) die('The `lipsync` command was not found. It should be in ~/gk-lipsync/bin. Tell Claude.', 4);
   const made = fs.readdirSync(work).filter(f => /LIPSYNC.*\.mp4$/i.test(f));
   const found = made[0] ? path.join(work, made[0]) : fs.readdirSync(path.dirname(src)).map(f => path.join(path.dirname(src), f)).find(f => /LIPSYNC/i.test(f));
