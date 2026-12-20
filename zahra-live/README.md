@@ -53,3 +53,9 @@ through Desktop Audio. A 429 / billing answer switches the voice off and Zahra c
 `node zahra-live/clip.cjs --video "<her clip>.mp4" --text "I cannot talk about prices. Please leave a comment." --name prices`
 makes Gemini's voice (free tier), loops her clip to fit, runs `lipsync` (MuseTalk, ~/gk-lipsync) and saves `zahra-live/clips/prices.mp4`.
 `--wav-only` makes only the voice file. For the live chat only: never put these clips in GK_DROP / GK_TERMINAL / GK_JING.
+
+## Lip check (`lips-check.cjs`)
+
+`node zahra-live/lips-check.cjs zahra-live/clips/hello.mp4` sends one short video (up to 18 MB) to Gemini (free tier, key from `~/gk-automation/.env`),
+asks exactly what is wrong at the lips, prints the report, saves `<name>_lips_report.txt` and copies it to the Mac clipboard.
+A 429 or billing answer stops it: never turn billing on.
