@@ -10,6 +10,7 @@
  *
  *   node zahra-live/clip.cjs --video "/path/to/zahra-clip.mp4" --text "I cannot talk about prices. Please leave a comment." --name prices
  *   options: --voice Kore (default)   --wav-only (make only the voice file, skip the lip sync)
+ *            --style "Say clearly and warmly" (reading style)   --no-polish (skip the voice clean-up)
  *            --lip-ref <json> / --gloss 0.35 / --no-lipref  (her real-lips colour reference; on by default when the file exists)
  */
 const fs = require('fs');
@@ -29,6 +30,8 @@ const WAV_ONLY = args.includes('--wav-only');
 // so every clip gets her real lip colour and less gloss. `--no-lipref` turns it off.
 const LIPREF = opt('--lip-ref', path.join(os.homedir(), 'gk-lipsync', 'work', 'zahra_live_test', 'zahra_real_lips_ref.json'));
 const GLOSS = opt('--gloss', '0.35');
+const STYLE = opt('--style');            // optional reading style, e.g. --style "Say clearly and warmly"
+const POLISH = !args.includes('--no-polish'); // voice clean-up (volume, clarity, 48 kHz); on by default
 const USE_LIPREF = !args.includes('--no-lipref');
 const MODEL = process.env.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts';
 const BASE = process.env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com';
@@ -74,7 +77,7 @@ function die(msg, code = 1) { console.error('\n' + msg); process.exit(code); }
   console.log(`1/3 Voice ${VOICE} says: "${say}"`);
   const res = await fetch(`${BASE}/v1beta/models/${MODEL}:generateContent`, {
     method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
-    body: JSON.stringify({ contents: [{ parts: [{ text: say }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: VOICE } } } } }),
+    body: JSON.stringify({ contents: [{ parts: [{ text: STYLE ? `${STYLE}: ${say}` : say }] }], generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: VOICE } } } } }),
   });
   const body = await res.text();
   if (!res.ok) die(`Gemini answered ${res.status}. ${/429|billing/i.test(String(res.status) + body) ? 'Free quota used up or billing wanted: STOP, do not turn billing on.' : body.slice(0, 300)}`, 2);
@@ -84,6 +87,14 @@ function die(msg, code = 1) { console.error('\n' + msg); process.exit(code); }
   const wav = path.join(OUT_DIR, `${NAME}.wav`);
   fs.writeFileSync(wav, wavOf(Buffer.from(b64, 'base64')));
   console.log(`   voice saved: ${wav}`);
+  if (POLISH) {
+    const raw = path.join(OUT_DIR, `${NAME}_raw.wav`);
+    fs.copyFileSync(wav, raw);
+    const af = 'highpass=f=90,acompressor=threshold=-20dB:ratio=3:attack=5:release=80,equalizer=f=3200:t=q:w=1:g=3,loudnorm=I=-16:TP=-1.5:LRA=7';
+    const pol = run('ffmpeg', ['-y', '-i', raw, '-af', af, '-ar', '48000', '-ac', '1', wav], { stdio: 'ignore' });
+    console.log(pol.status === 0 ? '   voice cleaned up (louder, clearer, 48 kHz)' : '   (voice clean-up failed; using the plain voice)');
+    if (pol.status !== 0) fs.copyFileSync(raw, wav);
+  }
   if (WAV_ONLY) return;
 
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'zahra-clip-'));
