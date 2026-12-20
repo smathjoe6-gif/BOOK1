@@ -59,3 +59,7 @@ makes Gemini's voice (free tier), loops her clip to fit, runs `lipsync` (MuseTal
 `node zahra-live/lips-check.cjs zahra-live/clips/hello.mp4` sends one short video (up to 18 MB) to Gemini (free tier, key from `~/gk-automation/.env`),
 asks exactly what is wrong at the lips, prints the report, saves `<name>_lips_report.txt` and copies it to the Mac clipboard.
 A 429 or billing answer stops it: never turn billing on.
+
+## Make all standard answers (from the brain)
+
+`node zahra-live/make-all.cjs --video "<her clip>.mp4"` makes every answer in `answers.json` (welcome, who are you, prices, not sure, ideas...) one after another into `zahra-live/clips/`. Existing clips are skipped; `--only prices,welcome`, `--limit 3`, `--redo` are available. Each clip takes a few minutes on the Mac (about 1.7 frames/s); use `caffeinate -i` so it does not sleep. For the live chat only, never GK_DROP / GK_TERMINAL / GK_JING.
