@@ -63,3 +63,9 @@ A 429 or billing answer stops it: never turn billing on.
 ## Make all standard answers (from the brain)
 
 `node zahra-live/make-all.cjs --video "<her clip>.mp4"` makes every answer in `answers.json` (welcome, who are you, prices, not sure, ideas...) one after another into `zahra-live/clips/`. Existing clips are skipped; `--only prices,welcome`, `--limit 3`, `--redo` are available. Each clip takes a few minutes on the Mac (about 1.7 frames/s); use `caffeinate -i` so it does not sleep. For the live chat only, never GK_DROP / GK_TERMINAL / GK_JING.
+
+## Live with the made clips in OBS (`--clips`)
+1. OBS: Tools > WebSocket Server Settings > Enable, port 4455, set a password. Put `OBS_WEBSOCKET_PASSWORD=...` in `~/gk-automation/.env` (replace the line, never paste it in chat).
+2. OBS scene `Zahra's voice`: add Media Source named `Zahra clip` (no file yet, untick Loop, tick "Close file when inactive"), above her still picture. Names can be changed with `ZAHRA_OBS_SCENE` / `ZAHRA_OBS_SOURCE`.
+3. `node zahra-live/zahra.cjs --clips` (no `--voice`: the clip has her voice). Each shown answer picks the best clip from `zahra-live/clips/*.mp4` (matched to `answers.json`), plays it, hides it again.
+Needs Node 22+. Not tested against a live OBS.

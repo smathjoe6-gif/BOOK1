@@ -1,0 +1,62 @@
+'use strict';
+/*
+ * Tiny OBS WebSocket (v5) client: plays one of Zahra's clips in OBS.
+ * OBS: Tools > WebSocket Server Settings > Enable, port 4455, set a password.
+ * Put the password in ~/gk-automation/.env as OBS_WEBSOCKET_PASSWORD=... (never in chat).
+ * Needs Node 22+ (built-in WebSocket); check with: node -v
+ */
+const crypto = require('crypto');
+const URL_ = process.env.OBS_WEBSOCKET_URL || 'ws://127.0.0.1:4455';
+const sha = s => crypto.createHash('sha256').update(s).digest('base64');
+
+function connect(password) {
+  if (typeof WebSocket === 'undefined') return Promise.reject(new Error('Node 22 or newer is needed for OBS (node -v).'));
+  return new Promise((resolve, reject) => {
+    const ws = new WebSocket(URL_);
+    const pending = new Map(); let n = 0;
+    const fail = e => reject(new Error(`OBS: ${e}`));
+    ws.onerror = () => fail('could not connect. Is OBS open and WebSocket on (Tools > WebSocket Server Settings)?');
+    ws.onmessage = ev => {
+      const m = JSON.parse(ev.data);
+      if (m.op === 0) {
+        const id = { op: 1, d: { rpcVersion: 1 } };
+        if (m.d.authentication) {
+          const { challenge, salt } = m.d.authentication;
+          id.d.authentication = sha(sha((password || '') + salt) + challenge);
+        }
+        ws.send(JSON.stringify(id));
+      } else if (m.op === 2) {
+        resolve({
+          call(type, data) {
+            return new Promise((res, rej) => {
+              const requestId = String(++n); pending.set(requestId, { res, rej });
+              ws.send(JSON.stringify({ op: 6, d: { requestType: type, requestId, requestData: data || {} } }));
+            });
+          },
+          close: () => ws.close(),
+        });
+      } else if (m.op === 7) {
+        const p = pending.get(m.d.requestId); if (!p) return; pending.delete(m.d.requestId);
+        m.d.requestStatus.result ? p.res(m.d.responseData || {}) : p.rej(new Error(`OBS ${m.d.requestStatus.comment || m.d.requestStatus.code}`));
+      }
+    };
+    ws.onclose = ev => { if (ev.code === 4009) fail('wrong WebSocket password'); };
+  });
+}
+
+// Show the clip source, play the file, wait until it ends, hide the source again.
+async function playClip(obs, { scene, source, file }) {
+  const { sceneItemId } = await obs.call('GetSceneItemId', { sceneName: scene, sourceName: source });
+  await obs.call('SetInputSettings', { inputName: source, inputSettings: { local_file: file, is_local_file: true, looping: false, close_when_inactive: true, restart_on_activate: true }, overlay: true });
+  await obs.call('SetSceneItemEnabled', { sceneName: scene, sceneItemId, sceneItemEnabled: true });
+  await obs.call('TriggerMediaInputAction', { inputName: source, mediaAction: 'OBS_WEBSOCKET_MEDIA_INPUT_ACTION_RESTART' });
+  const t0 = Date.now();
+  await new Promise(r => setTimeout(r, 1500));
+  for (;;) {
+    const st = await obs.call('GetMediaInputStatus', { inputName: source });
+    if (st.mediaState === 'OBS_MEDIA_INPUT_STATE_ENDED' || st.mediaState === 'OBS_MEDIA_INPUT_STATE_STOPPED' || Date.now() - t0 > 120000) break;
+    await new Promise(r => setTimeout(r, 400));
+  }
+  await obs.call('SetSceneItemEnabled', { sceneName: scene, sceneItemId, sceneItemEnabled: false });
+}
+module.exports = { connect, playClip };
