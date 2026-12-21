@@ -69,3 +69,6 @@ A 429 or billing answer stops it: never turn billing on.
 2. OBS scene `Zahra's voice`: add Media Source named `Zahra clip` (no file yet, untick Loop, tick "Close file when inactive"), above her still picture. Names can be changed with `ZAHRA_OBS_SCENE` / `ZAHRA_OBS_SOURCE`.
 3. `node zahra-live/zahra.cjs --clips` (no `--voice`: the clip has her voice). Each shown answer picks the best clip from `zahra-live/clips/*.mp4` (matched to `answers.json`), plays it, hides it again.
 Needs Node 22+. Not tested against a live OBS.
+
+## No typing: double-click launchers
+Copy her source clips (.mp4) into `~/gk-automation/zahra-live/sources/` once. Then double-click `Make Zahra Clips.command` (makes the answer clips) and `Zahra Live.command` (live helper + OBS). First time only: right-click > Open, then Open.

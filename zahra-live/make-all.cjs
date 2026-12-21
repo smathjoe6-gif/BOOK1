@@ -17,6 +17,7 @@ const { spawnSync } = require('child_process');
 const args = process.argv.slice(2);
 const opt = (n, d = '') => { const i = args.indexOf(n); return i >= 0 && args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : d; };
 // --video can be given several times (her three clips): answers use them in turn, so the clips do not all look the same.
+const SRC_DIR = path.join(__dirname, 'sources'); // her source clips: just drop .mp4 files here, no typing paths
 const VIDEOS = args.flatMap((a, i) => (a === '--video' && args[i + 1] && !args[i + 1].startsWith('--') ? [args[i + 1]] : []));
 const ONLY = opt('--only').split(',').map(s => s.trim()).filter(Boolean);
 const LIMIT = parseInt(opt('--limit', '0'), 10) || 0;
@@ -24,6 +25,7 @@ const REDO = args.includes('--redo');
 const passthrough = ['--voice', '--style', '--gloss', '--lip-ref'].flatMap(f => (opt(f) ? [f, opt(f)] : []))
   .concat(args.includes('--no-lipref') ? ['--no-lipref'] : [], args.includes('--no-polish') ? ['--no-polish'] : []);
 
+if (!VIDEOS.length && fs.existsSync(SRC_DIR)) VIDEOS.push(...fs.readdirSync(SRC_DIR).filter(f => /\.mp4$/i.test(f)).sort().map(f => path.join(SRC_DIR, f)));
 if (!VIDEOS.length || VIDEOS.some(v => !fs.existsSync(v))) { console.error('Missing or wrong --video path. Type --video, a space, then drag a clip FILE (.mp4) into Terminal. You can repeat --video for her other clips.'); process.exit(1); }
 const list = JSON.parse(fs.readFileSync(path.join(__dirname, 'answers.json'), 'utf8')).filter(a => !ONLY.length || ONLY.includes(a.name));
 if (!list.length) { console.error('No answer matches --only.'); process.exit(1); }
