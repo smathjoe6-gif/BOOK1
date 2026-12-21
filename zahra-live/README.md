@@ -72,3 +72,6 @@ Needs Node 22+. Not tested against a live OBS.
 
 ## No typing: double-click launchers
 Copy her source clips (.mp4) into `~/gk-automation/zahra-live/sources/` once. Then double-click `Make Zahra Clips.command` (makes the answer clips) and `Zahra Live.command` (live helper + OBS). First time only: right-click > Open, then Open.
+
+## Daily clip maker + fallback
+`Install Daily Clip Maker.command` (double-click once) makes the missing clips every day at 08:15 until all 15 exist. In live mode `--clips`, when no clip fits, `not_sure.mp4` plays (text only if it is missing).

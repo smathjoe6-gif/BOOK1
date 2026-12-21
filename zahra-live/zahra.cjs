@@ -166,8 +166,13 @@ async function pickClip(key, answer) {
 }
 let obsConn = null;
 async function playInObs(key, answer) {
-  const file = await pickClip(key, answer);
-  if (!file) { console.log('(no clip fits: the text stays on screen only)'); return; }
+  let file = await pickClip(key, answer);
+  if (!file) {
+    const fb = path.join(CLIP_DIR, 'not_sure.mp4');
+    if (!fs.existsSync(fb)) { console.log('(no clip fits: the text stays on screen only)'); return; }
+    console.log('(no clip fits: playing the "not sure" clip)');
+    file = fb;
+  }
   try {
     const obs = require('./obs.cjs');
     if (!obsConn) obsConn = await obs.connect(process.env.OBS_WEBSOCKET_PASSWORD || readEnv('OBS_WEBSOCKET_PASSWORD'));
