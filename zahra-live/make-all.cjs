@@ -33,7 +33,7 @@ if (!list.length) { console.error('No answer matches --only.'); process.exit(1);
 let made = 0, skipped = 0, failed = [];
 for (const [i, a] of list.entries()) {
   const out = path.join(__dirname, 'clips', `${a.name}.mp4`);
-  if (!REDO && fs.existsSync(out)) { skipped++; console.log(`[${i + 1}/${list.length}] ${a.name}: already made, skipping`); continue; }
+  if (!REDO && (fs.existsSync(out) || fs.existsSync(path.join(__dirname, 'clips', 'live', `${a.name}.mp4`)))) { skipped++; console.log(`[${i + 1}/${list.length}] ${a.name}: already made, skipping`); continue; }
   if (LIMIT && made >= LIMIT) { console.log(`Limit of ${LIMIT} reached. Run the same command again for the rest.`); break; }
   console.log(`\n[${i + 1}/${list.length}] ${a.name}: "${a.text}"`);
   const r = spawnSync(process.execPath, [path.join(__dirname, 'clip.cjs'), '--name', a.name, '--text', a.text, ...passthrough, '--video', VIDEOS[i % VIDEOS.length]], { stdio: 'inherit' });

@@ -26,6 +26,8 @@ const VI = args.indexOf('--voice');
 const GEM_VOICE = VI >= 0 ? (args[VI + 1] && !args[VI + 1].startsWith('--') ? args[VI + 1] : (process.env.ZAHRA_VOICE || 'Kore')) : '';
 const CLIPS = args.includes('--clips');
 const CLIP_DIR = process.env.ZAHRA_CLIP_DIR || path.join(__dirname, 'clips');
+// a clip can sit in clips/ (made by make-all) or clips/live/ (finished by hand): find either
+const clipPath = n => [CLIP_DIR, path.join(CLIP_DIR, 'live')].map(d => path.join(d, `${n}.mp4`)).find(f => fs.existsSync(f)) || '';
 const OBS_SCENE = process.env.ZAHRA_OBS_SCENE || "Zahra's voice";
 const OBS_SOURCE = process.env.ZAHRA_OBS_SOURCE || 'Zahra clip';
 const TTS_MODEL = process.env.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts';
@@ -150,7 +152,7 @@ async function speakGemini(key, text) {
 // --clips: pick the made clip whose text fits the answer best (Gemini picks, free), play it in OBS.
 async function pickClip(key, answer) {
   const list = JSON.parse(fs.readFileSync(path.join(__dirname, 'answers.json'), 'utf8'))
-    .filter(a => fs.existsSync(path.join(CLIP_DIR, `${a.name}.mp4`)));
+    .filter(a => clipPath(a.name));
   if (!list.length) return null;
   const prompt = `A viewer was answered with this text:\n"${answer}"\n\nPick the ONE prepared clip whose spoken text best fits that answer. Reply with only its name, or NONE if none fits.\n\n` + list.map(a => `${a.name}: ${a.text}`).join('\n');
   try {
@@ -161,15 +163,15 @@ async function pickClip(key, answer) {
     if (!res.ok) return null;
     const t = ((await res.json()).candidates?.[0]?.content?.parts || []).map(p => p.text || '').join('').trim();
     const hit = list.find(a => t.includes(a.name));
-    return hit ? path.join(CLIP_DIR, `${hit.name}.mp4`) : null;
+    return hit ? clipPath(hit.name) : null;
   } catch { return null; }
 }
 let obsConn = null;
 async function playInObs(key, answer) {
   let file = await pickClip(key, answer);
   if (!file) {
-    const fb = path.join(CLIP_DIR, 'not_sure.mp4');
-    if (!fs.existsSync(fb)) { console.log('(no clip fits: the text stays on screen only)'); return; }
+    const fb = clipPath('not_sure');
+    if (!fb) { console.log('(no clip fits: the text stays on screen only)'); return; }
     console.log('(no clip fits: playing the "not sure" clip)');
     file = fb;
   }
