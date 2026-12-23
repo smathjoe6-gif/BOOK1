@@ -236,7 +236,9 @@ async function processVideoOnce(file) {
   // upload would still get moved to DONE and never retried, while a video
   // that succeeds on retry could end up posted to TikTok twice.
   if (youtubePosted) {
-    if (config.bufferAccessToken) {
+    if (!config.tiktokFromPipe) {
+      console.log('TikTok from the pipe is switched off (TIKTOK_FROM_PIPE=false) -- skipping.');
+    } else if (config.bufferAccessToken) {
       // Queued, not posted here -- postNextQueuedTikTok() in checkOnce()
       // sends it, keeping TikTok under its daily API post limit.
       queueTikTok({ fileId: postFileId, name: file.name, caption, md5: file.md5Checksum });
@@ -339,7 +341,9 @@ async function processVideoOnce(file) {
   // cap (unlike Pinterest's trial-access rollout above). A failure here
   // never blocks anything else or stops the move-to-done below.
   if (youtubePosted && !viaBuffer.includes('twitter')) {
-    if (!config.xApiKey) {
+    if (!config.xFromPipe) {
+      console.log('X from the pipe is switched off (X_FROM_PIPE=false) -- skipping.');
+    } else if (!config.xApiKey) {
       console.log('X (Twitter) is not configured yet — skipping (set X_API_KEY etc. in .env).');
     } else {
       console.log('Posting to X (Twitter)...');

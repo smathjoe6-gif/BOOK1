@@ -287,6 +287,9 @@ export const config = {
   // credentials copied directly from the app's Keys and tokens page at
   // developer.x.com -- no interactive login flow needed. Leave xApiKey
   // blank to skip X entirely; everything else still works without it.
+  // Joe 23 Dec: TikTok is posted by hand and X gets no views, so both can be switched off (set to false in .env).
+  tiktokFromPipe: (process.env.TIKTOK_FROM_PIPE || 'true').toLowerCase() !== 'false',
+  xFromPipe: (process.env.X_FROM_PIPE || 'true').toLowerCase() !== 'false',
   xApiKey: process.env.X_API_KEY || '',
   xApiSecret: process.env.X_API_SECRET || '',
   xAccessToken: process.env.X_ACCESS_TOKEN || '',
