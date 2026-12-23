@@ -26,6 +26,7 @@ import { uploadToPinterest } from './pinterest.js';
 import { loadPinterestToken } from './pinterestAuth.js';
 import { uploadToTwitter } from './twitter.js';
 import { maybeAutoGenerateVideo } from './autoGenerate.js';
+import { addBrandCards } from './brandCards.js';
 import { ensureVerticalVideo } from './aspectRatio.js';
 import { engagementQuestion } from './engagementQuestion.js';
 import { withAffiliateLine } from './affiliate.js';
@@ -191,6 +192,17 @@ async function processVideoOnce(file) {
     localPath = await ensureVerticalVideo(localPath);
   } catch (err) {
     console.error(`Could not check/convert "${file.name}" to vertical 9:16 (posting as-is):`, err.message);
+  }
+  // Joe 23 Dec: GK intro card + end card on every video (BRAND_CARDS=true); the branded copy is what
+  // YouTube, Buffer and the direct Facebook/Instagram posts all get.
+  {
+    const beforeBrand = localPath;
+    try {
+      localPath = await addBrandCards(localPath, file.name);
+    } catch (err) {
+      console.error(`Brand cards failed for "${file.name}" (posting without them):`, err.message);
+    }
+    if (localPath !== beforeBrand && beforeBrand !== downloadedPath) fs.unlink(beforeBrand, () => {});
   }
   if (localPath !== downloadedPath) {
     try {
