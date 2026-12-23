@@ -288,6 +288,13 @@ export const config = {
   // developer.x.com -- no interactive login flow needed. Leave xApiKey
   // blank to skip X entirely; everything else still works without it.
   // Joe 23 Dec: TikTok is posted by hand and X gets no views, so both can be switched off (set to false in .env).
+  // Joe 23 Dec: GK intro card at the start and end card at the end of EVERY video (off until true).
+  brandCards: (process.env.BRAND_CARDS || 'false').toLowerCase() === 'true',
+  brandIntroSeconds: Number(process.env.BRAND_INTRO_SECONDS) || 1.2,
+  brandOutroSeconds: Number(process.env.BRAND_OUTRO_SECONDS) || 2.5,
+  brandStingFile: process.env.BRAND_STING_FILE || '',
+  brandOutroText: process.env.BRAND_OUTRO_TEXT || 'Follow for more',
+  brandSkipWord: process.env.BRAND_SKIP_WORD === undefined ? 'NOBRAND' : process.env.BRAND_SKIP_WORD,
   tiktokFromPipe: (process.env.TIKTOK_FROM_PIPE || 'true').toLowerCase() !== 'false',
   xFromPipe: (process.env.X_FROM_PIPE || 'true').toLowerCase() !== 'false',
   xApiKey: process.env.X_API_KEY || '',
