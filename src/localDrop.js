@@ -30,14 +30,25 @@ export function expandHome(p) {
 function loadState() {
   try {
     const parsed = JSON.parse(fs.readFileSync(STATE_PATH, 'utf8'));
-    return { uploaded: Array.isArray(parsed.uploaded) ? parsed.uploaded : [] };
+    return {
+      uploaded: Array.isArray(parsed.uploaded) ? parsed.uploaded : [],
+      names: Array.isArray(parsed.names) ? parsed.names : [],
+    };
   } catch {
-    return { uploaded: [] };
+    return { uploaded: [], names: [] };
   }
+}
+
+// Joe 23 Dec: GK Bot puts its own intro/end cards on the videos it makes (they arrive through
+// GK_DROP), the pipe adds cards only to Joe's own videos. So brandCards.js asks this whether a
+// Drive file name was uploaded from the drop folder.
+export function isLocalDropName(name) {
+  return loadState().names.includes(name);
 }
 
 function saveState(state) {
   state.uploaded = state.uploaded.slice(-MAX_REMEMBERED);
+  state.names = (state.names || []).slice(-MAX_REMEMBERED);
   fs.writeFileSync(STATE_PATH, JSON.stringify(state, null, 2));
 }
 
@@ -133,6 +144,7 @@ export async function uploadLocalDrops(auth) {
       // Remember it BEFORE moving the file, so a crash in between can never
       // cause a second upload.
       state.uploaded.push(md5);
+      state.names.push(driveName);
       saveState(state);
       fs.renameSync(file.full, uniqueDestination(doneDir, file.name));
       moveSidecar(file.full, doneDir);

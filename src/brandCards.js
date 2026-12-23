@@ -4,7 +4,7 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { run } from './aspectRatio.js';
 import { config } from './config.js';
-import { expandHome } from './localDrop.js';
+import { expandHome, isLocalDropName } from './localDrop.js';
 
 // Joe 23 Dec: every video the pipe posts gets a short GK Legend Studio card at the
 // START and at the END (recognition), added by the pipe itself, so Joe and GK Bot
@@ -58,6 +58,10 @@ export async function addBrandCards(inputPath, name = '') {
   if (!config.brandCards) return inputPath;
   const skip = config.brandSkipWord;
   if (skip && name.toLowerCase().includes(skip.toLowerCase())) return inputPath;
+  if (isLocalDropName(name)) {
+    console.log(`Brand cards: "${name}" came from GK Bot's drop folder (it adds its own cards) -- left unchanged.`);
+    return inputPath;
+  }
   if (!fs.existsSync(LOGO)) {
     console.error('Brand cards: assets/gk-logo.png is missing -- posting the video unchanged.');
     return inputPath;
