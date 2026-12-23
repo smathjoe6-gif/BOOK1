@@ -4,6 +4,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { config } from './config.js';
+import { readSidecar, sidecarPathFor } from './sidecarCaption.js';
+import { appendGeneratedRow, findRowForFile } from './sheets.js';
 
 // Local drop folder: Joe's Grok Bot (or anything else on the same Mac) saves
 // finished videos into LOCAL_DROP_FOLDER (e.g. ~/GK_DROP). Each cycle this
@@ -57,6 +59,16 @@ function uniqueDestination(dir, name) {
   return path.join(dir, `${base}-${Date.now()}${ext}`);
 }
 
+// The caption text file travels to done/ with its video.
+function moveSidecar(videoPath, doneDir) {
+  try {
+    const side = sidecarPathFor(videoPath);
+    if (fs.existsSync(side)) fs.renameSync(side, uniqueDestination(doneDir, path.basename(side)));
+  } catch {
+    // harmless
+  }
+}
+
 // A file counts as finished only when it hasn't changed for a while, so a
 // download that is still being written is never uploaded half-done.
 export function listFinishedVideos(dir, minAgeSeconds, now = Date.now()) {
@@ -91,11 +103,25 @@ export async function uploadLocalDrops(auth) {
       const md5 = await md5Of(file.full);
       if (state.uploaded.includes(md5)) {
         fs.renameSync(file.full, uniqueDestination(doneDir, `duplicate-${file.name}`));
+        moveSidecar(file.full, doneDir);
         console.log(`Local drop: "${file.name}" was already uploaded before -- not sending it again (moved to done).`);
         continue;
       }
       // Drive needs a file extension or Make/Facebook reject the video.
       const driveName = path.extname(file.name) ? file.name : `${file.name}.mp4`;
+      // GK Bot's own TITLE/DESCRIPTION/TAGS text file: write the caption row BEFORE the
+      // upload, so the pipeline finds it and never asks Gemini for this video.
+      const side = readSidecar(file.full);
+      if (side) {
+        try {
+          if (!(await findRowForFile(auth, driveName))) {
+            await appendGeneratedRow(auth, driveName, side);
+            console.log(`Local drop: caption for "${driveName}" taken from its text file ("${side.title}").`);
+          }
+        } catch (err) {
+          console.error(`Local drop: could not save the text-file caption for "${driveName}" (Gemini will be used):`, err.message);
+        }
+      }
       await drive.files.create(
         {
           requestBody: { name: driveName, parents: [config.driveFolderId] },
@@ -109,6 +135,7 @@ export async function uploadLocalDrops(auth) {
       state.uploaded.push(md5);
       saveState(state);
       fs.renameSync(file.full, uniqueDestination(doneDir, file.name));
+      moveSidecar(file.full, doneDir);
       console.log(`Local drop: uploaded "${file.name}" to GK_TERMINAL (moved to done).`);
     } catch (err) {
       console.error(`Local drop: "${file.name}" failed (will retry next cycle):`, err.message);
