@@ -64,6 +64,7 @@ Needs two sources before use: Waayaha Cusub founding years, founders' names and 
 - `50-cent-reference.md` in this folder: a text Joe sent about 50 Cent, also unverified.
 - `ukoo-flani-reference.md` in this folder: a text Joe sent about the Kenyan group Ukoo Flani, also unverified.
 - `kalamashaka-reference.md` in this folder: a text Joe sent about the Kenyan trio Kalamashaka, also unverified.
+- `p-funk-majani-reference.md` in this folder: a text Joe sent about the Tanzanian producer P-Funk Majani (Ni Wakati credit), also unverified.
 
 ## How to use
 
