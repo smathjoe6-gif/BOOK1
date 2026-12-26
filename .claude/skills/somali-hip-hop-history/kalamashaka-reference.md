@@ -49,8 +49,7 @@ Check before use: member names and spellings (several variants appear); the name
 
 ## Addendum: discography (Joe, 26 Dec 2026, verbatim) - UNVERIFIED
 
-(The text Joe sent was cut off at the end, after "message-driv"; the last
-sentence is incomplete.)
+(The text was cut off after "message-driv"; Joe then sent the ending, now joined below.)
 
 ### Singles
 
@@ -74,7 +73,7 @@ Members also released individual material outside the group:
 - Kama released a solo album Kamaa (around 2009).
 - Johnny Vigeti released solo work later (including a project around 2015-2016).
 
-Summary: Kalamashaka's core discography is defined by the 1997 single "Tafsiri Hii" and the 2001 album Ni Wakati. These releases established them as pioneers of conscious Swahili/Sheng hip hop from Nairobi's Dandora. Full commercial discographies are limited compared with later Kenyan artists, as the group prioritized message-driv[text cut off]
+Summary: Kalamashaka's core discography is defined by the 1997 single "Tafsiri Hii" and the 2001 album Ni Wakati. These releases established them as pioneers of conscious Swahili/Sheng hip hop from Nairobi's Dandora. Full commercial discographies are limited compared with later Kenyan artists, as the group prioritized message-driven music over mainstream commercial output and faced long periods of inactivity.
 
 ### Claude's flags on the discography
 
