@@ -58,6 +58,10 @@ From Waayaha Cusub's activist roots to today's digital-native generation, Somali
 
 Needs two sources before use: Waayaha Cusub founding years, founders' names and the 2013 Mogadishu Music Festival "first in two decades" claim; "first Somali rapper to achieve major international recognition" (K'naan); the "75% under 35" figure; "King of Somali Rap" for Ilkacase Qays; Sharma Boy view counts; the UK artist names and the "trapwave" label (the expansion "Young Mali Nation" for YNM looks doubtful); Rasaas. "Adkaysi" is stated by Joe as Somali for resilience: confirm before using on screen. Links between this scene and Joe's own rule "gabay = men, buraanbur = women" are not in this text.
 
+## Related
+
+- `2pac-reference.md` in this folder: a second text Joe sent (2Pac), also unverified.
+
 ## How to use
 
 - Heritage-lane and hip-hop prompts: take themes and setting ideas freely; keep names and numbers out unless verified.
