@@ -194,6 +194,46 @@ Summary: Somali plurals are formed through a mix of suffixes (-o, -yaal, -oyin),
 
 (The accent mark on the "madax" plural was lost when pasted, so the table shows it in words.)
 
+## Text 6: Somali gender polarity (verbatim, table flattened)
+
+Gender polarity is a well-known feature of Somali nouns: many nouns switch grammatical gender when they move from singular to plural. A noun that is masculine in the singular often becomes feminine in the plural, and vice versa.
+
+### How It Works
+
+Gender in Somali is mainly visible through agreement, especially the definite article:
+
+- Masculine: -ka / -ga / -ha (or remote -kii)
+- Feminine: -ta / -da / -sha (or remote -tii)
+
+In the plural, the article often switches for the same noun.
+
+### Classic Examples
+
+| Singular | Gender (sg) | Plural | Gender (pl) | Meaning |
+|---|---|---|---|---|
+| buug | Masculine (buugga) | buugag | Feminine (buugagta) | book / books |
+| naag | Feminine (naagta) | naago | Masculine (naagaha) | woman / women |
+| inan | Masculine (inanka) | inammo | Feminine (inammada) | boy / boys |
+| gabar | Feminine (gabarta) | gabdho | Masculine (gabdhaha) | girl / girls |
+| albaab | Masculine (albaabka) | albaabbo | Feminine (albaabbada) | door / doors |
+| hooyo | Feminine (hooyada) | hooyooyin | Masculine (hooyooyinka) | mother / mothers |
+| madax | Masculine (madaxa) | madax (accent shifted) | Feminine (madaxda) | head / heads |
+
+### Important Nuances
+
+- Not universal: Not every noun switches gender. Some retain their original gender in the plural (especially certain reduplicated or internal plurals).
+- Predictable from the plural form: Linguists (notably Lecarme 2002) have argued that the apparent "polarity" is largely a result of the plural suffix itself carrying or determining gender. The gender of the plural can often be predicted from the type of plural ending used (-o, -yaal, -oyin, accent shift, etc.), rather than a pure reversal rule.
+- Tone also interacts: Pitch accent patterns are closely linked to gender, so gender switches frequently co-occur with tonal changes.
+- Agreement: The switch is visible in the definite article, demonstratives, and sometimes verb agreement (though verb agreement with plurals is more limited).
+
+### Theoretical Debate
+
+Traditional descriptions treat this as a genuine polarity principle (gender simply reverses with number). More recent analyses suggest that Somali plurals may not have independent gender in the same way as singulars; instead, the form of the plural definite article is morphologically predictable from the singular gender plus the plural morphology chosen. Some nouns traditionally called "plural" may function more like collectives.
+
+Summary: Gender polarity is a core characteristic of Somali noun morphology. Most nouns reverse gender in the plural, visible primarily through the definite article. While the surface pattern looks like simple reversal, it is tightly linked to the specific plural formation strategy used.
+
+(The accent mark on the "madax" plural was lost when pasted, so it is described in words.)
+
 ## Claude's verification flags (not yet checked)
 
 - **Do not trust the Somali word list.** The text gives "wakhti", "nabaad or amni", "diin", "kitaab", "saacad". Several look off or inconsistent (for example common Somali spellings for "time" and "peace" may differ, and "nabaad" is doubtful). Never put these on screen; ask Joe for confirmed words or use the gk-gabay-blueprint vocabulary table.
@@ -204,4 +244,5 @@ Summary: Somali plurals are formed through a mix of suffixes (-o, -yaal, -oyin),
 - Oromo: speaker count (35-40+ million), "most widely spoken Cushitic language", the Qubee date, the ejective/implosive details, the example words (laga/laagaa, abbaa, haadha, kitaaba, mana, saree, lafa, barsiisaa, barsiistuu), the gender and dialect rules, and the plural/case suffixes. A linguist source is needed for the grammar claims.
 - Text 4 (plurals) is internally inconsistent: "ilka -> ilkaan (teeth)" is listed as a plural suffix example, then "ilkaan" is called a zero plural ("tooth/teeth"); "namoota shan" is called less common; "barsiisaa -> barsiisota" is shown under -ota, but Text 3 says -oota. Every example word, suffix rule and dialect claim needs a linguist source. Do not put Oromo words on screen without Joe or two sources.
 - Text 5 (Somali plurals): every example word, suffix and the gender-polarity claims need checking. You are a Somali speaker, Joe: please read the examples and mark any that are wrong before anything is used on screen or in a caption (for example the plural of buug, gabar, albaab, bare, hooyo, miis, af, madax, naag and the definite forms like buugagta). Until then, no Somali word from this text goes on screen. Spellings in this text also differ from the Text 1 word list (see the Somali word warning above). The note that the "-o / -yo" row mixes several different patterns (buugag, gabdho, albaabbo) looks like a simplification.
+- Text 6 (Somali gender polarity): same rule as Text 5: Joe to check every Somali word and definite form (buugga, buugagta, naagta, naagaha, inanka, inammada, gabarta, gabdhaha, albaabka, albaabbada, hooyada, hooyooyinka, madaxa, madaxda) before any use. The scholar citation "Lecarme 2002" needs checking (name, year, title) before it is mentioned anywhere public. The gender pattern here (masculine singular becomes feminine plural and the reverse) and the article lists (-ka/-ga/-ha, -ta/-da/-sha, remote -kii/-tii) are linguistic claims for a Somali-language source or Joe to confirm. Texts 5 and 6 repeat some of the same examples with slightly different notes (for example the madax row): use the corrected version once Joe has checked.
 - Keep tone neutral: "related" vs "not related" is about linguistics, not about peoples.
