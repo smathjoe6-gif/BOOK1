@@ -63,6 +63,7 @@ Needs two sources before use: Waayaha Cusub founding years, founders' names and 
 - `2pac-reference.md` in this folder: a second text Joe sent (2Pac), also unverified.
 - `50-cent-reference.md` in this folder: a text Joe sent about 50 Cent, also unverified.
 - `ukoo-flani-reference.md` in this folder: a text Joe sent about the Kenyan group Ukoo Flani, also unverified.
+- `kalamashaka-reference.md` in this folder: a text Joe sent about the Kenyan trio Kalamashaka, also unverified.
 
 ## How to use
 
