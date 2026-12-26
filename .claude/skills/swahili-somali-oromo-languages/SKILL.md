@@ -130,6 +130,32 @@ Summary: Oromo nouns are organized by a two-gender system (masculine/feminine), 
 
 (One IPA symbol in the Oromo consonant line was garbled when pasted; shown here as plain approximations.)
 
+## Text 4: Oromo plural suffixes (verbatim, table flattened)
+
+Oromo forms plurals primarily with suffixes. Unlike English, the plural is not obligatory when a number is present (e.g., muka lama "two trees," not necessarily mukoota lama). The choice of suffix is largely lexical - it must often be learned with the noun, though some patterns exist. Dialectal variation is common, and some nouns accept more than one plural form.
+
+### Most Common Plural Suffixes
+
+| Suffix | Notes / Typical environment | Examples |
+|---|---|---|
+| -oota | Most productive. Often after short penultimate vowel. Final vowel usually drops. | nama -> namoota (people); mana -> manoota (houses); kitaaba -> kitaaboota (books) |
+| -ota | Variant of -oota, especially after long vowels in the preceding syllable (Western dialects). | hoolaa -> hoolota (sheep); barsiisaa -> barsiisota (teachers) |
+| -(w)wan | Common after long vowels. Final vowel usually kept. | guyyaa -> guyyawwan (days); hojii -> hojiiwwan (works) |
+| -een | Often with gemination of the preceding consonant. Common with short -a final nouns. | laga -> laggeen (rivers); muka -> mukkeen (trees); gaara -> gaarreen (mountains) |
+| -lee | Frequently used with certain inanimates or long-vowel nouns. Final vowel often kept. | jabbii -> jabbiilee (calves); baatii -> baatiilee (months) |
+| -(a)an | Older or dialectal; sometimes with gemination. | ilka -> ilkaan (teeth); ilma -> ilmaan (sons) |
+| -yyii / -eeyyii | Often with nouns ending in -eessa or certain agentives. | waraabessa -> waraabeyyii (hyenas); sooressa -> sooreyyii (rich people) |
+
+### Key Patterns
+
+- Final vowel deletion: Common before -oota/-ota. The last vowel of the singular is usually dropped.
+- Gemination: Occurs with -een and sometimes -(a)an (e.g., laga -> laggeen).
+- Derived nouns: For agentive pairs (barataa m. / barattuu f. "student"), the feminine form often serves as the base for the plural -> barattoota.
+- No plural with numbers: Nama shan ("five people") is normal; namoota shan is also possible but less common in everyday speech.
+- Irregular / zero plurals: Some body parts and mass nouns do not change (e.g., ilkaan "tooth/teeth," bishaan "water").
+
+Summary: Oromo has a relatively rich set of plural suffixes, with -oota being the most frequent and productive. The system is not fully predictable from the singular form alone, so plurals are partly memorized. Usage is more flexible than in English - the singular often suffices when quantity is already clear from context or a numeral.
+
 ## Claude's verification flags (not yet checked)
 
 - **Do not trust the Somali word list.** The text gives "wakhti", "nabaad or amni", "diin", "kitaab", "saacad". Several look off or inconsistent (for example common Somali spellings for "time" and "peace" may differ, and "nabaad" is doubtful). Never put these on screen; ask Joe for confirmed words or use the gk-gabay-blueprint vocabulary table.
@@ -138,4 +164,5 @@ Summary: Oromo nouns are organized by a two-gender system (masculine/feminine), 
 - Derek Nurse and the "roughly 1,200 years" Lamu/southern Somalia contact claim; the Proto-Sabaki location near the Tana River; the Mwiini/Bajuni and Tunni/Garre links: scholarly claims, need real citations.
 - "Somali has tone": better described as pitch accent; check wording.
 - Oromo: speaker count (35-40+ million), "most widely spoken Cushitic language", the Qubee date, the ejective/implosive details, the example words (laga/laagaa, abbaa, haadha, kitaaba, mana, saree, lafa, barsiisaa, barsiistuu), the gender and dialect rules, and the plural/case suffixes. A linguist source is needed for the grammar claims.
+- Text 4 (plurals) is internally inconsistent: "ilka -> ilkaan (teeth)" is listed as a plural suffix example, then "ilkaan" is called a zero plural ("tooth/teeth"); "namoota shan" is called less common; "barsiisaa -> barsiisota" is shown under -ota, but Text 3 says -oota. Every example word, suffix rule and dialect claim needs a linguist source. Do not put Oromo words on screen without Joe or two sources.
 - Keep tone neutral: "related" vs "not related" is about linguistics, not about peoples.
