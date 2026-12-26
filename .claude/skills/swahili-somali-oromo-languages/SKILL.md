@@ -1,0 +1,141 @@
+---
+name: swahili-somali-oromo-languages
+description: Reference texts Joe supplied on how Swahili, Somali and Oromo relate (language families, contact, shared Arabic loanwords) and on Oromo sounds, grammar and noun gender. Use when writing captions, history docs, NotebookLM sources or prompts that mention these languages, or compare them. Facts came from another AI and are UNVERIFIED until two sources agree.
+metadata:
+  type: reference
+  version: "1.0"
+  owner: GK Legend Studio (Joe)
+---
+
+# Swahili, Somali and Oromo: language reference (Joe's texts, 26 Dec 2026)
+
+**Status: supplied by Joe from another AI. Treat every fact as UNVERIFIED.**
+GK rules apply: two independent sources before any claim goes into a public
+caption, video or doc; leave out anything with one source or conflicting
+sources; **never write or invent Somali, Swahili or Oromo words, verse or
+sentences**: a word appears on screen only if it is confirmed (Somali words
+only from the gk-gabay-blueprint vocabulary table or Joe). No politics, no
+ethnic-superiority claims (keep comparisons neutral and respectful).
+
+## Text 1: Swahili and Somali (verbatim, tables flattened)
+
+Swahili (Kiswahili) and Somali are not closely related genetically. They belong to completely different language families:
+
+| Language | Family | Branch | Main characteristics |
+|---|---|---|---|
+| Swahili | Niger-Congo | Bantu (Sabaki subgroup) | Noun classes, agglutinative verb system, core vocabulary Bantu |
+| Somali | Afro-Asiatic | Cushitic (East Cushitic / Omo-Tana) | Tone, complex verb morphology, core vocabulary Cushitic |
+
+They do not share a recent common ancestor. Their similarities are mostly the result of contact, not genetic descent.
+
+There has been real linguistic contact, especially in the northern coastal zone:
+
+- Northern Swahili dialects (including Mwiini/Chimwiini of Brava and Bajuni) developed in areas that once bordered or overlapped with southern Somali-speaking communities (Tunni, Garre, etc.).
+- Linguist Derek Nurse has documented evidence of early contact around the Lamu Archipelago and southern Somalia roughly 1,200 years ago. Some phonological features and loanwords in early Northern Swahili point to Somali influence.
+- The Proto-Sabaki community (the ancestor of Swahili, Mijikenda, Pokomo, etc.) is reconstructed near the Tana River and possibly extending into southern Somalia.
+
+This contact was real but limited. It did not make the languages related.
+
+The biggest visible overlap comes from Arabic, which both languages borrowed heavily due to Islam, trade, and coastal contact.
+
+Examples of shared Arabic-derived words:
+
+- Swahili wakati / Somali wakhti (time)
+- Swahili amani / Somali nabaad or amni (peace)
+- Swahili dini / Somali diin (religion)
+- Swahili kitabu / Somali kitaab (book)
+- Swahili saa / Somali saacad (hour/time)
+- Many religious, legal, and trade terms (mosque, prayer, merchant, etc.)
+
+In Swahili, Arabic loans make up roughly 20-40% of the lexicon depending on the domain (higher in religion, law, and politics). In Somali the percentage is lower in everyday speech but still significant in Islamic and scholarly vocabulary.
+
+- Grammar: Swahili uses Bantu noun classes (m-/wa-, ki-/vi-, etc.) and prefixing agreement. Somali uses a different system with gender, case-like marking, and focus particles.
+- Core vocabulary: Basic words for body parts, family, numbers, and nature are largely unrelated (Bantu vs. Cushitic).
+- Phonology: Both have adapted Arabic sounds, but their native sound systems differ.
+
+Swahili and Somali are neighbors with historical contact, not sister languages. Their relationship is mainly through:
+
+1. Geographic proximity on the East African coast
+2. Shared Islamic cultural sphere
+3. Heavy borrowing from Arabic in both languages
+4. Limited direct loans between Northern Swahili and southern Somali dialects
+
+They remain distinct: one Bantu, one Cushitic. The connection is cultural and historical more than genetic.
+
+## Text 2: Oromo language features (verbatim, table flattened)
+
+Oromo (Afaan Oromo / Oromiffa) is a Lowland East Cushitic language within the Afro-Asiatic family. It is the most widely spoken Cushitic language, with roughly 35-40+ million speakers, primarily in Ethiopia (Oromia) and parts of Kenya. It is closely related to Somali (both East Cushitic) but not mutually intelligible.
+
+- Vowels: Five vowels (/i, e, a, o, u/) with phonemic length contrast (short vs. long). Length can change meaning (e.g., laga "river" vs. laagaa).
+- Consonants: Includes ejectives (/t'/, /k'/, /tf'/) and an implosive. Native words generally lack /p/, /v/, and /z/. Geminate (doubled) consonants are contrastive.
+- Tone / pitch accent: Limited tone system (high, low, falling). Tone is mostly used for grammatical distinctions rather than lexical contrast in the way some other African languages do.
+- Syllable structure: Prefers CV, CVC, and simple patterns. Complex consonant clusters are avoided.
+
+| Feature | Description |
+|---|---|
+| Word order | SOV (Subject-Object-Verb) |
+| Morphology | Agglutinative with some fusional elements on verbs |
+| Gender | Two genders (masculine/feminine). Gender appears on nouns, adjectives, demonstratives, and 3rd-person singular verb agreement |
+| Case system | Marked nominative (the subject takes a special suffix, often -n/-ni; the object is usually unmarked) |
+| Verb system | Suffixes mark person, number, and (for 3sg) gender. Basic aspect distinction between perfective (past/completed) and imperfective (present/future). Productive causative and passive derivations |
+| Other | Postpositions rather than prepositions; pro-drop is possible; focus marking is important |
+
+Modern Oromo uses the Qubee Latin-based alphabet (standardized in the early 1990s). It is largely phonemic, with doubled letters for long vowels and geminate consonants (e.g., aa, dd, ch, dh, ph).
+
+Both are East Cushitic languages and share core features such as SOV order, gender, and some cognate vocabulary (e.g., words for basic concepts like water, body parts, and kinship). However, they have diverged significantly in morphology and everyday lexicon. Shared Arabic loanwords exist in both due to Islamic contact, but the genetic connection is Cushitic rather than Arabic.
+
+Summary: Oromo is a classic Lowland East Cushitic language - SOV, marked-nominative, gendered, with ejectives/implosives and vowel length contrast. It is genetically close to Somali but has developed its own distinct grammatical profile and is written in a modern Latin orthography.
+
+## Text 3: Oromo noun system, gender (verbatim, table flattened)
+
+Oromo does not have the complex noun class system found in Bantu languages (such as Swahili's 10-18 classes with prefixes like m-/wa-, ki-/vi-, etc.). Instead, it has a two-gender system: masculine and feminine. All nouns are assigned to one of these two genders. There is no neuter.
+
+Gender is not usually marked by a prefix on the noun itself. It is mainly visible through agreement:
+
+- On adjectives
+- On demonstratives
+- On 3rd-person singular verb forms
+- On definite markers (-(t)icha for masculine, -(t)ittii for feminine)
+
+Eastern & Southern dialects (more conservative, phonology-based):
+
+- Nouns ending in a consonant: usually masculine
+- Nouns ending in low vowels /a/ or /aa/: often masculine
+- Nouns ending in other vowels (/e, i, o, u/): usually feminine
+
+Western & Northern dialects (more semantic):
+
+- Natural sex often determines gender for people and animals
+- Inanimates and nouns without natural gender tend to default to masculine
+- In some Western varieties, feminine gender has been largely neutralized
+
+| Noun | Gender | Notes |
+|---|---|---|
+| abbaa | Masculine | father |
+| haadha | Feminine | mother |
+| kitaaba | Masculine | book |
+| mana | Masculine | house |
+| saree | Feminine | cow |
+| lafa | Feminine | earth / land |
+
+Derived nouns often show clearer patterns:
+
+- Verb root + -aa: masculine (e.g., barsiisaa "teacher")
+- Verb root + -tuu: feminine (e.g., barsiistuu "female teacher")
+- Number: Plurals are formed with suffixes (most commonly -oota, also -wan, -een, etc.). Gender is often neutralized in the plural.
+- Case: Marked nominative system - the subject takes a special marker (often -n / -ni), while the object usually appears in its unmarked (absolutive) form.
+- Definiteness: Optional definite suffixes that also carry gender information.
+
+Summary: Oromo nouns are organized by a two-gender system (masculine/feminine), not by the multi-class prefix system of Bantu languages. Gender assignment is partly phonological (especially in Eastern dialects) and partly semantic, with significant dialectal variation. Agreement on modifiers and verbs is the main way gender is expressed.
+
+(One IPA symbol in the Oromo consonant line was garbled when pasted; shown here as plain approximations.)
+
+## Claude's verification flags (not yet checked)
+
+- **Do not trust the Somali word list.** The text gives "wakhti", "nabaad or amni", "diin", "kitaab", "saacad". Several look off or inconsistent (for example common Somali spellings for "time" and "peace" may differ, and "nabaad" is doubtful). Never put these on screen; ask Joe for confirmed words or use the gk-gabay-blueprint vocabulary table.
+- The Swahili words (wakati, amani, dini, kitabu, saa) are widely known Arabic-origin words: still confirm each with two sources before using on screen.
+- "20-40% Arabic" for Swahili: figures vary a lot by source and domain; use only as "a significant share".
+- Derek Nurse and the "roughly 1,200 years" Lamu/southern Somalia contact claim; the Proto-Sabaki location near the Tana River; the Mwiini/Bajuni and Tunni/Garre links: scholarly claims, need real citations.
+- "Somali has tone": better described as pitch accent; check wording.
+- Oromo: speaker count (35-40+ million), "most widely spoken Cushitic language", the Qubee date, the ejective/implosive details, the example words (laga/laagaa, abbaa, haadha, kitaaba, mana, saree, lafa, barsiisaa, barsiistuu), the gender and dialect rules, and the plural/case suffixes. A linguist source is needed for the grammar claims.
+- Keep tone neutral: "related" vs "not related" is about linguistics, not about peoples.
