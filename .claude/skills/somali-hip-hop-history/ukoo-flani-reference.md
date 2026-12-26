@@ -48,3 +48,58 @@ In short, Ukoo Flani/Ukoo Flani Mau Mau helped define early Kenyan conscious hip
 ## Claude's verification flags
 
 Check before use: formation years (1994-1996) and the rival crew names; the 1996 single "Ndani ya Pwani"; both explanations of the name and the long acronym (and its Swahili spelling and translation); "Kaya Hip-Hop" and the Mijikenda link; the Kalamashaka/Dandora link and the 20-25 member figure; sub-group names; the 2004 album "Kilio cha Haki" and the Dutch promoter dispute (a legal-risk claim: leave out unless two solid sources agree); the drug and finance claims (leave out of public content); whether Juliani was a member and "moved to gospel" (likely wrong or unclear: do not use); the "mid-2020s comeback album" report. Because the text says "reportedly" in places, keep that wording.
+
+## Addendum: roster and sub-groups (Joe, 26 Dec 2026, verbatim) - UNVERIFIED
+
+Ukoo Flani Mau Mau was a large Kenyan hip-hop collective (not a fixed band with a permanent lineup). At its peak it had roughly 20-25 members and affiliates drawn from Nairobi (especially Dandora) and Mombasa, plus a few from elsewhere.
+
+### Frequently Listed Members & Affiliates
+
+A commonly circulated roster (from sources that reference the group's own lists) includes:
+
+- Agano
+- Alai Kenti
+- BlackGzas (a.k.a. Dadi)
+- Cannibal
+- Chiz'n Brain
+- CLD
+- DEE7
+- Dr. Dunga
+- Eric Musyoka (former)
+- Fujo Makelele
+- Gaza
+- G-rongi the Wrong G
+- Gurugang
+- G-Wiji
+- Ibra Da Hustla
+- Johnny Vigeti
+- Judge
+- Juliani
+- Kamaa
+- Kitu Sewer
+- Labalaa
+- Lavosti
+- L-Ness
+- MC Kah
+- Nguchi P (a.k.a. Mapipy)
+- Oteraw
+- Pope
+- R.I.C. (Jinamizi)
+- Roba Mwenyeji / Rawbarz
+- Shaolin (a.k.a. Grand Mantis)
+- Sharama
+- Richizee
+- Smallz Lethal (affiliate)
+- Zakah
+
+### Notable Sub-groups / Crews within the Collective
+
+- Kalamashaka: Johnny Vigeti, Kamaa & Oteraw
+- Mashifta: G-Wiji and Kitu Sewer
+- Wakamba Wawili: Agano & Labalaa
+- Wenyeji: Roba Mwenyeji & Zakah
+- Black Duo: Judge & L-Ness
+
+### Claude's flags on the roster
+
+The roster is a circulated list, not confirmed: name spellings and stage names vary, a few entries are marked "former" or "affiliate", and rosters differ by source. This addendum also shows the earlier doubt over Juliani is partly answered (he is on the list; whether he later moved to gospel is still unchecked). In the Kalamashaka text, "Roba" is given as Oteraw's name, but here "Roba Mwenyeji / Rawbarz" is a separate entry in Wenyeji, and "Kama/Kamaa" and "Kamau Ngigi" also vary: the two texts disagree, so do not state who is who until two sources agree. Never post a full list of names as fact; if used at all, name a few with two sources each.
