@@ -103,3 +103,47 @@ The shareero's rhythmic language is practical and communal - built to support da
 - The "Shareero Band" claim and its link to Fadumo Qaasim and Ahmed Naaji (names also appear above with other spellings): check the band's name, years and members before any use.
 - The step pattern and 4/8-beat phrase details are an outsider's analysis from one ethnographic description: use only as vague scene colour ("grounded, forward-driving pulse"), never as a claim about how a community "should" dance.
 - Do not put any Somali word from this text on screen unless Joe confirms it. Music prompts may name instruments (shareero, kaban, drums) only after Joe confirms the names; keep the video prompt about fictional performers, music and fabric, never the body, and never imitate ritual.
+
+## Addendum: shareero and Niiko compared (Joe, 26 Dec 2026, verbatim, table flattened) - UNVERIFIED
+
+(The other AI's closing offer of more topics is not copied here.)
+
+Shareero and Niiko both belong to Southern Somali (especially Banaadiri and riverine) musical culture, but they occupy different roles: one is primarily an instrument and its associated melodic-rhythmic practice, the other is a dance style driven by percussion and body movement. They often meet in the same weddings and celebrations.
+
+### Core Identity
+
+| Aspect | Shareero | Niiko |
+|---|---|---|
+| Nature | Six-string bowl lyre + its rhythmic patterns | Dance style (rotary hip isolations) |
+| Primary focus | Melodic lines + interlocking pulse | Continuous circular hip movement |
+| Typical ensemble | Lyre + drums + claps + vocals | Drums/percussion (often modern beats) + vocals |
+| Main context | Weddings, ceremonies, possession rituals (Nuumbi), later funk bands | Weddings, parties, cultural celebrations |
+| Geographic link | Southern agricultural + coastal/Banaadiri | Southern, especially Xamari/Banaadiri + Bantu |
+
+### Rhythmic Character
+
+Shareero rhythms (especially Shareero Walinja) are structured and processional. Documented footwork uses a low shuffling pattern close to the floor: right-left-right, left-right-left, phrased as short-short-long, short-short-long, driving toward the downbeat. Groups form lines that advance and retreat toward the musicians. Phrases commonly sit in 8-beat cycles, with hip "squeezing" or tilting timed to the ends of phrases. The lyre supplies plucked attacks that lock with the drums rather than dominating them. The overall feel is grounded and forward-driving.
+
+Niiko rhythms prioritize continuous, circular hip rotation. The beat supports flowing isolations rather than sharp processional steps. A waist scarf or sash is used to accentuate the hips. While the upper body often stays relatively composed, the lower body maintains a steady rotary motion. Modern Niiko frequently rides contemporary or electronic percussion, but the core remains a sustained groove that invites prolonged hip work rather than linear marching. It is more body-centric and less about group processional formation.
+
+### Overlaps and Points of Contact
+
+- Both are strongly associated with Southern Somali weddings and celebrations, where the shareero (or its modern band descendants) can provide the musical bed for Niiko-style hip dancing.
+- Hip action appears in both: Shareero Walinja uses controlled "squeezing" and tilting; Niiko emphasizes freer rotary circles. A scarf around the waist is common to both for visual emphasis.
+- Pentatonic melodic framework and southern percussion density are shared. Golden-era Shareero Band recordings blended traditional southern/Banaadiri grooves with funk, creating propulsive dance floors that later Niiko videos still echo.
+- Oral, community-based transmission in both cases - exact microtiming lives in performance more than in notation.
+
+### Key Differences in Feel
+
+- Shareero: More architectural. The lyre outlines melody while the rhythm supports coordinated group movement and praise singing. The short-short-long foot pattern gives a clear directional drive.
+- Niiko: More kinetic and sustained. The focus is the continuous circular hip groove itself. It can function with or without a melodic instrument; pure percussion is enough.
+- Role of the body: Shareero patterns coordinate feet, lines, and hips as a group formation. Niiko isolates and rotates the hips as the primary expressive surface.
+
+In practice they are complementary rather than opposed. A traditional or modern shareero groove can easily carry Niiko dancing, especially in Xamar or riverine wedding settings. The lyre (or its electric descendants) supplies the melodic and interlocking texture while the percussion and body carry the rotary hip energy.
+
+### Claude's flags on the comparison
+
+- This is the same source and the same unverified claims as the shareero addendum above, rearranged: no new evidence. Every point still needs two sources.
+- The "primary expressive surface" and "body-centric" wording is about the hips; do not use it in captions or video prompts. For video: music, fabric, colour, group formation and the lyre and drums, with no framing on the body.
+- Possession rituals (Nuumbi): keep out of casual content.
+- The comparison table and "key differences" are the other AI's analysis, not documented fact: use only as vague scene colour for a music prompt ("grounded, forward-driving pulse", "sustained groove").
