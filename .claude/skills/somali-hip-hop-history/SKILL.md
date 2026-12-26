@@ -61,6 +61,7 @@ Needs two sources before use: Waayaha Cusub founding years, founders' names and 
 ## Related
 
 - `2pac-reference.md` in this folder: a second text Joe sent (2Pac), also unverified.
+- `50-cent-reference.md` in this folder: a text Joe sent about 50 Cent, also unverified.
 
 ## How to use
 
