@@ -78,3 +78,52 @@ Summary: Kalamashaka's core discography is defined by the 1997 single "Tafsiri H
 ### Claude's flags on the discography
 
 Check before use: the producer credits (Tedd Josiah, Ken Ring, P-Funk Majani), the Channel O airplay, the track count of Ni Wakati, the guest names, the title "Mwisho wa Mwanzo" (the text itself says "or similar titles"), the 2008 recording and "Hakuna Case" (reports only: leave out), and the solo releases and dates (Kama's "Kamaa" around 2009, Johnny Vigeti around 2015-2016). The text uses "reports", "sometimes listed" and "around" in many places: keep that hedged wording or drop the claim. Note "Kama" here is the solo artist, while the roster in `ukoo-flani-reference.md` writes "Kamaa": spellings still disagree.
+
+## Addendum: "Ni Wakati" song analysis (Joe, 26 Dec 2026, verbatim) - UNVERIFIED, INFERRED
+
+IMPORTANT: this text itself says full verified lyrics are not available, so it
+is an INFERENCE from the title, the album's themes and the group's style, not a
+description of what the song actually says. Do not present any of it as what the
+lyrics say.
+
+Ni Wakati is the title track from Kalamashaka's 2001 debut album of the same name. Full, verified lyrics are not widely published online (major sites such as Genius list them as missing), so a line-by-line breakdown is limited. What follows is an analysis based on the album's documented themes, the song's title, and Kalamashaka's overall style.
+
+### Title and Central Idea
+
+"Ni Wakati" is Swahili for "It is time" or "It's time." In Kalamashaka's work, this functions as a call to action rather than a casual phrase. Given the group's focus on life in Dandora and Nairobi's Eastlands, the title most likely signals that the moment has arrived for youth to confront their conditions, speak out, or change their circumstances - rather than waiting passively.
+
+### Album Context
+
+The Ni Wakati album as a whole addresses:
+
+- Street crime and survival in the ghetto
+- Tribalism and ethnic tensions
+- Politics and corruption
+- Broader African conflicts and social problems
+
+The title track sits within this framework. It is not party music or pure braggadocio; it belongs to the group's conscious, message-driven approach that used Swahili and Sheng to document realities rarely covered in mainstream Kenyan entertainment at the time.
+
+### Thematic Analysis (Inferred from Style and Context)
+
+Kalamashaka's lyrics typically mix:
+
+- Gritty realism about poverty, hustling, and limited opportunities
+- Social critique of systems that keep young people in the margins
+- A residual note of agency or hope (seen clearly in earlier work like "Tafsiri Hii," which acknowledged hardship while still claiming "bado tuna tumaini" - "we still have hope")
+
+"Ni Wakati" likely continues this pattern: recognizing that conditions are difficult, but asserting that the time for awareness, unity, or action has arrived. The phrase functions as both a diagnosis of the present and a prompt to respond.
+
+### Style and Delivery
+
+Like the rest of their catalog, the track would have been delivered in a hardcore, confrontational flow over boom-bap-style production (the album involved producers such as P-Funk Majani). The language mixes Swahili and Sheng, making the message accessible to the urban youth audience they represented while still carrying political and social weight.
+
+### Summary
+
+Without the complete lyrics available in reliable form, the strongest reading is that "Ni Wakati" serves as a statement of urgency within Kalamashaka's larger project: documenting life in Nairobi's ghettos and insisting that the time for clear-eyed confrontation and response has come. It fits the album's role as a street-level record of social conditions rather than escapist entertainment.
+
+### Claude's flags on this analysis
+
+- It is interpretation, not fact. Only the translation of the title is a plain language fact ("Ni wakati" = "it is time"); check it with a Swahili source before using it on screen.
+- The quoted phrase "bado tuna tumaini" is attributed to the song "Tafsiri Hii" but is not confirmed: do not use it as a quote or put it on screen unless two sources show it is in the song.
+- "Boom-bap-style production" and "hardcore, confrontational flow" are guesses ("would have been"). Skip them.
+- Never write or invent Kalamashaka lyrics, and do not quote lyrics at all in public content (copyright). A video about the song should say what is documented (album, year, themes) and mark any reading as "one reading", never as what the group meant.
