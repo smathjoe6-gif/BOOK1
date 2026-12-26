@@ -46,3 +46,36 @@ In 2023, around the global 50th anniversary of hip hop, Kalamashaka returned wit
 ## Claude's verification flags
 
 Check before use: member names and spellings (several variants appear); the name "3D" and the "eat trouble" explanation of Kalamashaka (the text itself says "often explained", so keep it as "said to"); the 1997 single "Tafsiri Hii" and its producer Tedd Josiah; the 2001 album "Ni Wakati" and the Channel O airplay; the other track titles; the list of countries and the artists they shared stages with (Coolio, Lost Boyz, Dead Prez); the link between the Mau Mau Camp and Ukoo Flani Mau Mau; the 2023 singles "Binadamu" and "Hatufi Leo". "Others faced personal challenges" is vague and about real people: leave it out of public content.
+
+## Addendum: discography (Joe, 26 Dec 2026, verbatim) - UNVERIFIED
+
+(The text Joe sent was cut off at the end, after "message-driv"; the last
+sentence is incomplete.)
+
+### Singles
+
+- "Tafsiri Hii" (1997): Breakthrough track, produced by Tedd Josiah. Widely credited with helping establish Swahili/Sheng hip hop in Kenya. It described life in Dandora and became a cultural landmark.
+- "Fanya Mambo" (associated with the 2001 album period): Produced with involvement from Ken Ring (Sweden). Received notable airplay, including on South Africa's Channel O, and remains one of their best-known tracks.
+
+### Studio Album
+
+- Ni Wakati (2001): Their primary full-length album (sometimes listed with around 11 tracks). Themes covered street crime, tribalism, politics, and social conflict in urban Kenya. Notable tracks include "Fanya Mambo," "Ni Wakati," and collaborations featuring artists such as Mashifta, Nazizi, Roba Mwenyeji, and others. Production involved people such as P-Funk Majani. The album helped solidify their reputation beyond the "Tafsiri Hii" single.
+
+### Later / Related Activity
+
+- A second album sometimes referenced as Mwisho wa Mwanzo (or similar titles) was recorded around 2008 but saw limited or delayed release and did not match the impact of Ni Wakati.
+- There were reports of a planned project called Hakuna Case involving producer Ken Ring, but it does not appear to have been widely released.
+- In 2023, around hip-hop's global 50th anniversary, the group returned with new singles including "Binadamu" and "Hatufi Leo" and performed together again after a long break.
+
+### Solo / Side Work
+
+Members also released individual material outside the group:
+
+- Kama released a solo album Kamaa (around 2009).
+- Johnny Vigeti released solo work later (including a project around 2015-2016).
+
+Summary: Kalamashaka's core discography is defined by the 1997 single "Tafsiri Hii" and the 2001 album Ni Wakati. These releases established them as pioneers of conscious Swahili/Sheng hip hop from Nairobi's Dandora. Full commercial discographies are limited compared with later Kenyan artists, as the group prioritized message-driv[text cut off]
+
+### Claude's flags on the discography
+
+Check before use: the producer credits (Tedd Josiah, Ken Ring, P-Funk Majani), the Channel O airplay, the track count of Ni Wakati, the guest names, the title "Mwisho wa Mwanzo" (the text itself says "or similar titles"), the 2008 recording and "Hakuna Case" (reports only: leave out), and the solo releases and dates (Kama's "Kamaa" around 2009, Johnny Vigeti around 2015-2016). The text uses "reports", "sometimes listed" and "around" in many places: keep that hedged wording or drop the claim. Note "Kama" here is the solo artist, while the roster in `ukoo-flani-reference.md` writes "Kamaa": spellings still disagree.
