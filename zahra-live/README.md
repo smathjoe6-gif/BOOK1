@@ -75,3 +75,11 @@ Copy her source clips (.mp4) into `~/gk-automation/zahra-live/sources/` once. Th
 
 ## Daily clip maker + fallback
 `Install Daily Clip Maker.command` (double-click once) makes the missing clips every day at 08:15 until all 15 exist. In live mode `--clips`, when no clip fits, `not_sure.mp4` plays (text only if it is missing).
+
+## YouTube live chat (`--chat`)
+
+`node zahra-live/zahra.cjs --clips --chat` (the `Zahra Live.command` launcher does this) also reads the chat of the broadcast that is live NOW on the main YouTube login (`token.json`, same login as the Mac script). Each new viewer message shows as `[YouTube chat] name: text`, Zahra answers it, you press Enter (empty) at "Show it?", and the clip plays. Add `--auto` to show every answer without asking.
+- Read only: nothing is ever written into the chat. Messages older than the helper start, links and 1-letter messages are ignored. If many messages wait, only the newest 5 are answered.
+- Start OBS streaming first, or start the helper first: it checks every 30 s until a live exists.
+- Costs YouTube quota (5 units a poll, every 10 s = about 1,800 units an hour; the day allows 10,000 shared with uploads). `ZAHRA_CHAT_POLL_SECONDS=20` halves it. If quota runs out the reader stops and typing by hand still works.
+- The chat only exists when the live is Unlisted or Public (Private hides it). Viewers see her answer about 1 minute late (YouTube delay).

@@ -10,6 +10,7 @@
  *   node zahra.cjs --speak    also reads the English part aloud with the Mac voice
  *   node zahra.cjs --clips    picks the matching made clip (zahra-live/clips/<name>.mp4) and plays it in OBS
  *                             (OBS WebSocket on; see README). Use it INSTEAD of --voice: the clip has her voice.
+ *   node zahra.cjs --chat     also reads the YouTube live chat of the broadcast that is live now (read only) and answers it
  *   node zahra.cjs --voice    reads it aloud with Gemini's voice (free tier; --voice Puck picks another)
  *                             the sound plays on the Mac; with the Multi-Output Device it reaches OBS
  */
@@ -25,6 +26,7 @@ const SPEAK = args.includes('--speak') || process.env.ZAHRA_SPEAK === 'true';
 const VI = args.indexOf('--voice');
 const GEM_VOICE = VI >= 0 ? (args[VI + 1] && !args[VI + 1].startsWith('--') ? args[VI + 1] : (process.env.ZAHRA_VOICE || 'Kore')) : '';
 const CLIPS = args.includes('--clips');
+const CHAT = args.includes('--chat');
 const CLIP_DIR = process.env.ZAHRA_CLIP_DIR || path.join(__dirname, 'clips');
 // a clip can sit in clips/ (made by make-all) or clips/live/ (finished by hand): find either
 const clipPath = n => [CLIP_DIR, path.join(CLIP_DIR, 'live')].map(d => path.join(d, `${n}.mp4`)).find(f => fs.existsSync(f)) || '';
@@ -192,18 +194,29 @@ function readEnv(name) {
   return '';
 }
 
+// Lines come from two places: the keyboard ('tty') and the YouTube live chat ('chat').
+// The "Show it?" question only ever takes keyboard lines, so a chat message can never be mistaken for Joe's answer.
 function makeLineReader() {
   const rl = readline.createInterface({ input: process.stdin });
-  const queue = []; let waiter = null; let closed = false;
-  rl.on('line', l => { if (waiter) { const w = waiter; waiter = null; w(l); } else queue.push(l); });
-  rl.on('close', () => { closed = true; if (waiter) { const w = waiter; waiter = null; w(null); } });
+  const items = []; let waiter = null; let closed = false;
+  const any = () => true;
+  const tryDeliver = () => {
+    if (!waiter) return;
+    const i = items.findIndex(waiter.pred);
+    if (i >= 0) { const w = waiter; waiter = null; w.resolve(items.splice(i, 1)[0]); }
+    else if (closed && !items.length) { const w = waiter; waiter = null; w.resolve(null); }
+  };
+  rl.on('line', l => { items.push({ src: 'tty', text: l }); tryDeliver(); });
+  rl.on('close', () => { closed = true; tryDeliver(); if (waiter && !items.some(waiter.pred)) { const w = waiter; waiter = null; w.resolve(null); } });
   return {
-    next(prompt) {
+    // returns { src, text } or null at the end of input; pred picks which lines may answer
+    next(prompt, pred = any) {
       if (prompt) process.stdout.write(prompt);
-      if (queue.length) return Promise.resolve(queue.shift());
-      if (closed) return Promise.resolve(null);
-      return new Promise(r => { waiter = r; });
+      return new Promise(resolve => { waiter = { pred, resolve }; tryDeliver(); });
     },
+    pushChat(author, text) { items.push({ src: 'chat', author, text }); tryDeliver(); },
+    waitingChat: () => items.filter(i => i.src === 'chat').length,
+    dropOldChat(keep) { let n = this.waitingChat(); while (n > keep) { items.splice(items.findIndex(i => i.src === 'chat'), 1); n--; } },
     close: () => rl.close(),
   };
 }
@@ -222,15 +235,25 @@ async function main() {
   console.log('Type or paste a viewer comment as   name: comment   (or just the comment). Type /quit to stop.\n');
 
   const reader = makeLineReader();
+  if (CHAT) {
+    require('./ytchat.cjs').startChatReader(m => reader.pushChat(m.author, m.text), msg => console.log(`\n${msg}\n`), process.env.ZAHRA_FAKE_YT ? require(process.env.ZAHRA_FAKE_YT) : undefined);
+  }
   const history = [];
   for (;;) {
-    const raw = await reader.next('Comment> ');
-    if (raw === null || raw.trim() === '/quit') break;
-    const line = raw.trim();
-    if (!line) continue;
-    const m = line.match(/^([^:]{1,40}):\s*(.+)$/);
-    const name = m ? m[1].trim() : '';
-    const comment = m ? m[2].trim() : line;
+    reader.dropOldChat(5); // a flood of chat: answer the newest 5, skip the rest
+    const got = await reader.next('Comment> ');
+    if (got === null || got.text.trim() === '/quit') break;
+    let name = ''; let comment = '';
+    if (got.src === 'chat') {
+      name = got.author || ''; comment = got.text;
+      console.log(`\n[YouTube chat] ${name ? name + ': ' : ''}${comment}`);
+    } else {
+      const line = got.text.trim();
+      if (!line) continue;
+      const m = line.match(/^([^:]{1,40}):\s*(.+)$/);
+      name = m ? m[1].trim() : '';
+      comment = m ? m[2].trim() : line;
+    }
     history.push({ role: 'user', parts: [{ text: `${name ? `Viewer ${name} writes` : 'A viewer writes'}: "${comment}"\nAnswer as Zahra, following every rule, in 1 to 3 short sentences.` }] });
     let answer;
     try {
@@ -243,9 +266,9 @@ async function main() {
     console.log(`\nZahra: ${answer}\n`);
     let finalText = answer;
     if (!AUTO) {
-      const ok = await reader.next('Show it? Enter = yes, n = no, or type your own text instead: ');
+      const ok = await reader.next('Show it? Enter = yes, n = no, or type your own text instead: ', i => i.src === 'tty');
       if (ok === null) break;
-      const c = ok.trim();
+      const c = ok.text.trim();
       if (c.toLowerCase() === 'n') { history.pop(); console.log('Skipped.\n'); continue; }
       if (c) finalText = c;
     }
@@ -258,6 +281,7 @@ async function main() {
     if (CLIPS) await playInObs(key, finalText);
   }
   reader.close();
+  if (CHAT) process.exit(0); // the chat reader's timers would keep the program alive
 }
 
 if (require.main === module) main();
