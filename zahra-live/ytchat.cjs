@@ -1,0 +1,91 @@
+'use strict';
+/*
+ * Reads the YouTube live chat of the broadcast that is live NOW on the channel of the main login
+ * (token.json, the same login the Mac script uses) and hands every new viewer message to a callback.
+ * Used by zahra.cjs --chat. Read only: nothing is ever written to the chat.
+ *
+ * YouTube quota: one poll costs 5 units, the default poll is every 10 s = about 1,800 units an hour
+ * (the day allows 10,000 and uploads share it). Raise ZAHRA_CHAT_POLL_SECONDS to spend less.
+ */
+const path = require('path');
+const { pathToFileURL } = require('url');
+
+const POLL_MS = Math.max(5, Number(process.env.ZAHRA_CHAT_POLL_SECONDS) || 10) * 1000;
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+async function connectYouTube() {
+  const { google } = require('googleapis');
+  const { loadOAuthClient } = await import(pathToFileURL(path.join(__dirname, '..', 'src', 'googleAuth.js')).href);
+  return google.youtube({ version: 'v3', auth: loadOAuthClient() });
+}
+
+async function findLiveChat(yt) {
+  const r = await yt.liveBroadcasts.list({ part: ['snippet', 'status'], broadcastStatus: 'active', maxResults: 5 });
+  const b = (r.data.items || []).find(x => x.snippet && x.snippet.liveChatId);
+  return b ? { chatId: b.snippet.liveChatId, title: b.snippet.title } : null;
+}
+
+// Pure helper (tested): turns one API item into { id, author, text } or null when it is not a normal viewer message.
+function toMessage(item, sinceMs, skipBacklog) {
+  const sn = item.snippet || {};
+  if (sn.type !== 'textMessageEvent') return null;
+  const text = String((sn.textMessageDetails && sn.textMessageDetails.messageText) || '').replace(/\s+/g, ' ').trim();
+  if (text.length < 2 || /https?:\/\/|www\./i.test(text)) return null; // empty or a link: ignored
+  if (skipBacklog && Date.parse(sn.publishedAt || '') < sinceMs) return null; // said before the helper started
+  const author = String((item.authorDetails && item.authorDetails.displayName) || '').replace(/^@/, '').replace(/:/g, ' ').trim();
+  return { id: item.id, author, text: text.slice(0, 300) };
+}
+
+/*
+ * Starts the reader. onMessage({author,text}) is called once per new message. Returns { stop() }.
+ * `yt` can be given for tests; otherwise the real login is used.
+ */
+function startChatReader(onMessage, log = console.log, yt0) {
+  let stopped = false;
+  const seen = new Set();
+  (async () => {
+    let yt = yt0;
+    try { if (!yt) yt = await connectYouTube(); } catch (e) { log(`(chat reader off: could not log in to YouTube: ${e.message})`); return; }
+    const startedAt = Date.now();
+    let waitingLogged = false;
+    while (!stopped) {
+      let live;
+      try { live = await findLiveChat(yt); } catch (e) {
+        if (/quota/i.test(e.message)) { log('(chat reader stopped: YouTube quota used up for today. Type comments by hand.)'); return; }
+        log(`(chat reader: could not look for the live: ${e.message}; trying again)`); await sleep(30000); continue;
+      }
+      if (!live) {
+        if (!waitingLogged) { log('(chat reader: no live broadcast found yet; waiting for you to press Start Streaming in OBS)'); waitingLogged = true; }
+        await sleep(30000); continue;
+      }
+      log(`(chat reader on: "${live.title}". Viewer messages will appear here.)`);
+      let pageToken; let first = true; let errors = 0;
+      while (!stopped) {
+        let r;
+        try {
+          r = await yt.liveChatMessages.list({ liveChatId: live.chatId, part: ['snippet', 'authorDetails'], pageToken, maxResults: 200 });
+          errors = 0;
+        } catch (e) {
+          const msg = (e && e.message) || String(e);
+          if (/quota/i.test(msg)) { log('(chat reader stopped: YouTube quota used up for today. Type comments by hand.)'); return; }
+          if (/liveChatEnded|live chat is no longer live|not found/i.test(msg)) { log('(chat reader: that live ended; looking for a new one)'); break; }
+          if (++errors >= 5) { log(`(chat reader stopped after 5 errors: ${msg})`); return; }
+          await sleep(20000); continue;
+        }
+        pageToken = r.data.nextPageToken;
+        for (const item of r.data.items || []) {
+          if (seen.has(item.id)) continue;
+          seen.add(item.id);
+          const m = toMessage(item, startedAt - 5000, first);
+          if (m) { try { onMessage(m); } catch { /* never stop the reader */ } }
+        }
+        first = false;
+        await sleep(Math.max(Number(r.data.pollingIntervalMillis) || 0, POLL_MS));
+      }
+      await sleep(10000);
+    }
+  })();
+  return { stop() { stopped = true; } };
+}
+
+module.exports = { startChatReader, toMessage };
