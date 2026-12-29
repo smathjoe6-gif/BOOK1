@@ -11,6 +11,7 @@
  *   node zahra.cjs --clips    picks the matching made clip (zahra-live/clips/<name>.mp4) and plays it in OBS
  *                             (OBS WebSocket on; see README). Use it INSTEAD of --voice: the clip has her voice.
  *   node zahra.cjs --chat     also reads the YouTube live chat of the broadcast that is live now (read only) and answers it
+ *                             her answer is also written into the chat as 'Zahra (AI): @name ...' (--no-chat-reply turns that off)
  *   node zahra.cjs --voice    reads it aloud with Gemini's voice (free tier; --voice Puck picks another)
  *                             the sound plays on the Mac; with the Multi-Output Device it reaches OBS
  */
@@ -27,6 +28,7 @@ const VI = args.indexOf('--voice');
 const GEM_VOICE = VI >= 0 ? (args[VI + 1] && !args[VI + 1].startsWith('--') ? args[VI + 1] : (process.env.ZAHRA_VOICE || 'Kore')) : '';
 const CLIPS = args.includes('--clips');
 const CHAT = args.includes('--chat');
+const CHAT_REPLY = CHAT && !args.includes('--no-chat-reply'); // answers to chat messages are also written into the chat
 const CLIP_DIR = process.env.ZAHRA_CLIP_DIR || path.join(__dirname, 'clips');
 // a clip can sit in clips/ (made by make-all) or clips/live/ (finished by hand): find either
 const clipPath = n => [CLIP_DIR, path.join(CLIP_DIR, 'live')].map(d => path.join(d, `${n}.mp4`)).find(f => fs.existsSync(f)) || '';
@@ -235,8 +237,9 @@ async function main() {
   console.log('Type or paste a viewer comment as   name: comment   (or just the comment). Type /quit to stop.\n');
 
   const reader = makeLineReader();
+  let chatReader = null;
   if (CHAT) {
-    require('./ytchat.cjs').startChatReader(m => reader.pushChat(m.author, m.text), msg => console.log(`\n${msg}\n`), process.env.ZAHRA_FAKE_YT ? require(process.env.ZAHRA_FAKE_YT) : undefined);
+    chatReader = require('./ytchat.cjs').startChatReader(m => reader.pushChat(m.author, m.text), msg => console.log(`\n${msg}\n`), process.env.ZAHRA_FAKE_YT ? require(process.env.ZAHRA_FAKE_YT) : undefined);
   }
   const history = [];
   for (;;) {
@@ -276,6 +279,7 @@ async function main() {
     while (history.length > 12) history.splice(0, 2);
     fs.writeFileSync(OUT_FILE, (name ? `@${name} ` : '') + finalText + '\n', 'utf8');
     console.log(`Shown -> ${OUT_FILE}\n`);
+    if (CHAT_REPLY && got.src === 'chat' && chatReader) chatReader.say(name, finalText).then(ok => { if (ok) console.log('(answer also written in the YouTube chat)'); });
     if (SPEAK) say(finalText);
     if (GEM_VOICE) speakGemini(key, finalText);
     if (CLIPS) await playInObs(key, finalText);
