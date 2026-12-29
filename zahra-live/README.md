@@ -85,3 +85,8 @@ Copy her source clips (.mp4) into `~/gk-automation/zahra-live/sources/` once. Th
 - The chat only exists when the live is Unlisted or Public (Private hides it). Viewers see her answer about 1 minute late (YouTube delay).
 - **Her answer is also written into the chat** (`Zahra (AI): @name ...`, max 200 characters, posted by the channel account; 50 quota units each). `--no-chat-reply` turns it off. Her own lines are never answered again. If YouTube refuses (quota/permission) the answer stays on screen only.
 - `Zahra Live.command` now starts with `--auto`: no Enter needed, every answer is shown at once. Remove `--auto` from that file to approve each answer by hand again.
+
+## One click: `Start Zahra.command`
+
+Double-click `zahra-live/Start Zahra.command` (in Finder). It updates the code, opens OBS if it is closed, connects to OBS, asks **"Go live now? y"** (and presses Start Streaming for you; if OBS shows a YouTube window click it once), then starts Zahra with her clips, the YouTube chat and automatic answers. **Control + C** stops Zahra and asks **"Stop streaming? y"**. It never changes Private / Unlisted / Public: that stays in YouTube Studio. If OBS has no scene "Zahra's voice" it warns you.
+Chat speed: a look every 8 s when quiet, every 2.5 s for a minute after any message (`ZAHRA_CHAT_POLL_SECONDS`, `ZAHRA_CHAT_FAST_SECONDS`); YouTube's own minimum wait still applies.
