@@ -83,3 +83,5 @@ Copy her source clips (.mp4) into `~/gk-automation/zahra-live/sources/` once. Th
 - Start OBS streaming first, or start the helper first: it checks every 30 s until a live exists.
 - Costs YouTube quota (5 units a poll, every 10 s = about 1,800 units an hour; the day allows 10,000 shared with uploads). `ZAHRA_CHAT_POLL_SECONDS=20` halves it. If quota runs out the reader stops and typing by hand still works.
 - The chat only exists when the live is Unlisted or Public (Private hides it). Viewers see her answer about 1 minute late (YouTube delay).
+- **Her answer is also written into the chat** (`Zahra (AI): @name ...`, max 200 characters, posted by the channel account; 50 quota units each). `--no-chat-reply` turns it off. Her own lines are never answered again. If YouTube refuses (quota/permission) the answer stays on screen only.
+- `Zahra Live.command` now starts with `--auto`: no Enter needed, every answer is shown at once. Remove `--auto` from that file to approve each answer by hand again.

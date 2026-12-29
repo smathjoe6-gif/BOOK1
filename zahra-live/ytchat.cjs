@@ -12,6 +12,8 @@ const { pathToFileURL } = require('url');
 
 const POLL_MS = Math.max(5, Number(process.env.ZAHRA_CHAT_POLL_SECONDS) || 10) * 1000;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+// every reply Zahra writes into the chat starts with this, so the reader never answers its own replies
+const REPLY_PREFIX = 'Zahra (AI): ';
 
 async function connectYouTube() {
   const { google } = require('googleapis');
@@ -31,6 +33,7 @@ function toMessage(item, sinceMs, skipBacklog) {
   if (sn.type !== 'textMessageEvent') return null;
   const text = String((sn.textMessageDetails && sn.textMessageDetails.messageText) || '').replace(/\s+/g, ' ').trim();
   if (text.length < 2 || /https?:\/\/|www\./i.test(text)) return null; // empty or a link: ignored
+  if (text.startsWith(REPLY_PREFIX)) return null; // Zahra's own reply
   if (skipBacklog && Date.parse(sn.publishedAt || '') < sinceMs) return null; // said before the helper started
   const author = String((item.authorDetails && item.authorDetails.displayName) || '').replace(/^@/, '').replace(/:/g, ' ').trim();
   return { id: item.id, author, text: text.slice(0, 300) };
@@ -42,10 +45,12 @@ function toMessage(item, sinceMs, skipBacklog) {
  */
 function startChatReader(onMessage, log = console.log, yt0) {
   let stopped = false;
+  let ytc = null; let chatIdNow = ''; let replyOff = false;
   const seen = new Set();
   (async () => {
     let yt = yt0;
     try { if (!yt) yt = await connectYouTube(); } catch (e) { log(`(chat reader off: could not log in to YouTube: ${e.message})`); return; }
+    ytc = yt;
     const startedAt = Date.now();
     let waitingLogged = false;
     while (!stopped) {
@@ -58,6 +63,7 @@ function startChatReader(onMessage, log = console.log, yt0) {
         if (!waitingLogged) { log('(chat reader: no live broadcast found yet; waiting for you to press Start Streaming in OBS)'); waitingLogged = true; }
         await sleep(30000); continue;
       }
+      chatIdNow = live.chatId;
       log(`(chat reader on: "${live.title}". Viewer messages will appear here.)`);
       let pageToken; let first = true; let errors = 0;
       while (!stopped) {
@@ -85,7 +91,24 @@ function startChatReader(onMessage, log = console.log, yt0) {
       await sleep(10000);
     }
   })();
-  return { stop() { stopped = true; } };
+  // Writes Zahra's answer into the live chat (as the channel account, marked with REPLY_PREFIX). 50 quota units each.
+  async function say(author, text) {
+    if (replyOff || !ytc || !chatIdNow) return false;
+    let t = String(text || '').replace(/\s+/g, ' ').trim();
+    const head = REPLY_PREFIX + (author ? `@${author} ` : '');
+    if (head.length + t.length > 200) t = t.slice(0, 200 - head.length - 1).replace(/\s\S*$/, '') + '…';
+    try {
+      const r = await ytc.liveChatMessages.insert({ part: ['snippet'], requestBody: { snippet: { liveChatId: chatIdNow, type: 'textMessageEvent', textMessageDetails: { messageText: head + t } } } });
+      if (r && r.data && r.data.id) seen.add(r.data.id);
+      return true;
+    } catch (e) {
+      const msg = (e && e.message) || String(e);
+      if (/quota|forbidden|insufficient|scope/i.test(msg)) { replyOff = true; log(`(could not write into the chat, so answers stay on screen only: ${msg})`); }
+      else log(`(could not write that answer into the chat: ${msg})`);
+      return false;
+    }
+  }
+  return { stop() { stopped = true; }, say };
 }
 
-module.exports = { startChatReader, toMessage };
+module.exports = { startChatReader, toMessage, REPLY_PREFIX };
