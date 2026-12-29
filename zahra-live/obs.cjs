@@ -54,7 +54,11 @@ async function playClip(obs, { scene, source, file }) {
   await new Promise(r => setTimeout(r, 1500));
   for (;;) {
     const st = await obs.call('GetMediaInputStatus', { inputName: source });
-    if (st.mediaState === 'OBS_MEDIA_INPUT_STATE_ENDED' || st.mediaState === 'OBS_MEDIA_INPUT_STATE_STOPPED' || Date.now() - t0 > 120000) break;
+    const running = ['OBS_MEDIA_INPUT_STATE_PLAYING', 'OBS_MEDIA_INPUT_STATE_OPENING', 'OBS_MEDIA_INPUT_STATE_BUFFERING', 'OBS_MEDIA_INPUT_STATE_PAUSED'].includes(st.mediaState);
+    const dur = Number(st.mediaDuration) || 0; // ms; -1/0 when unknown
+    // Stop waiting when the clip is no longer playing (ended, stopped, closed, none, error),
+    // or when its own length plus 3 s has passed (OBS can keep reporting PLAYING with a closed file), or after 60 s.
+    if (!running || (dur > 0 && Date.now() - t0 > dur + 3000) || Date.now() - t0 > 60000) break;
     await new Promise(r => setTimeout(r, 400));
   }
   await obs.call('SetSceneItemEnabled', { sceneName: scene, sceneItemId, sceneItemEnabled: false });
