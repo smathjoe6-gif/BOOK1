@@ -233,8 +233,10 @@ async function noClipFits(key, text) {
       return;
     }
   } else if (queued) console.log('(no clip fits: saved to make a real clip later)');
-  const fb = clipPath('not_sure');
-  if (!fb) { console.log('(no clip fits: the text stays on screen only)'); return; }
+  // Only the 'not sure' clip may play for an answer that IS the not-sure answer; any other answer must never be
+  // paired with a clip that says something else (it said 'Try warm, soft lighting' to a Hadraawi question).
+  const fb = text === NOT_SURE ? clipPath('not_sure') : '';
+  if (!fb) { console.log('(no clip fits and no voice right now: the answer stays as text on screen)'); return; }
   console.log('(no clip fits and no voice: playing the "not sure" clip)');
   await playFileInObs(fb);
 }
