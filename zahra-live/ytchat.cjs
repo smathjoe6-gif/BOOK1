@@ -17,13 +17,63 @@ const IDLE_MS = Math.max(4, Number(process.env.ZAHRA_CHAT_POLL_SECONDS) || 4) * 
 const FAST_MS = Math.max(2, Number(process.env.ZAHRA_CHAT_FAST_SECONDS) || 2.5) * 1000;
 const ACTIVE_MS = 60 * 1000;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+// ZAHRA_CHAT_STREAM=true: YouTube pushes each message to us over a gRPC stream (liveChatMessages.streamList) instead of us asking
+// every few seconds. Messages arrive at once. A stream closes after about 10 s and costs 5 units per connect (about 1,800 units an hour,
+// the same as a look every 10 s), so it is about speed, not about quota. Needs `npm install` (@grpc/grpc-js, @grpc/proto-loader).
+const STREAM_ON = String(process.env.ZAHRA_CHAT_STREAM || '').toLowerCase() === 'true';
+const STREAM_HOST = process.env.ZAHRA_CHAT_STREAM_HOST || 'youtube.googleapis.com:443';
 // every reply Zahra writes into the chat starts with this, so the reader never answers its own replies
 const REPLY_PREFIX = 'Zahra (AI): ';
 
+let oauthClient = null;
 async function connectYouTube() {
   const { google } = require('googleapis');
   const { loadOAuthClient } = await import(pathToFileURL(path.join(__dirname, '..', 'src', 'googleAuth.js')).href);
-  return google.youtube({ version: 'v3', auth: loadOAuthClient() });
+  oauthClient = loadOAuthClient();
+  return google.youtube({ version: 'v3', auth: oauthClient });
+}
+
+// gRPC stream: one round = one connection (about 10 s). Calls onItem(restShapedItem) for every message as it arrives.
+// Resolves { next, quota, ended, error }. `creds` can be given for tests (insecure local server).
+function toRestShape(it) {
+  const sn = it.snippet || {};
+  const type = sn.type === 'TEXT_MESSAGE_EVENT' ? 'textMessageEvent' : String(sn.type || '');
+  return { id: it.id, snippet: { type, publishedAt: sn.publishedAt, textMessageDetails: sn.textMessageDetails ? { messageText: sn.textMessageDetails.messageText } : undefined },
+    authorDetails: it.authorDetails ? { displayName: it.authorDetails.displayName } : undefined };
+}
+let grpcStub = null;
+function getStub(opts) {
+  if (grpcStub && !opts.fresh) return grpcStub;
+  const grpc = require('@grpc/grpc-js'); const loader = require('@grpc/proto-loader');
+  const def = loader.loadSync(path.join(__dirname, 'stream_list.proto'), { keepCase: false, longs: String, enums: String, defaults: false, oneofs: true });
+  const pkg = grpc.loadPackageDefinition(def).youtube.api.v3;
+  const creds = opts.creds || grpc.credentials.createSsl();
+  grpcStub = { grpc, client: new pkg.V3DataLiveChatMessageService(opts.host || STREAM_HOST, creds) };
+  return grpcStub;
+}
+async function streamRound(chatId, pageToken, onItem, opts = {}) {
+  const { grpc, client } = getStub(opts);
+  const md = new grpc.Metadata();
+  if (opts.token) md.set('authorization', 'Bearer ' + opts.token);
+  const req = { liveChatId: chatId, part: ['snippet', 'authorDetails'] };
+  if (pageToken) req.pageToken = pageToken;
+  return new Promise(resolve => {
+    let next = pageToken; let done = false;
+    const finish = r => { if (!done) { done = true; resolve(Object.assign({ next }, r)); } };
+    const call = client.StreamList(req, md, { deadline: new Date(Date.now() + 35000) });
+    call.on('data', resp => {
+      if (resp.nextPageToken) next = resp.nextPageToken;
+      for (const it of resp.items || []) { try { onItem(toRestShape(it)); } catch { /* never break the stream */ } }
+      if (resp.offlineAt) finish({ ended: true });
+    });
+    call.on('end', () => finish({}));
+    call.on('error', e => {
+      const msg = (e && (e.details || e.message)) || String(e);
+      if (/quota|RESOURCE_EXHAUSTED/i.test(msg) || (e && e.code === 8)) finish({ quota: true, error: msg });
+      else if (/liveChatEnded|no longer live|NOT_FOUND|FAILED_PRECONDITION/i.test(msg) || (e && (e.code === 5 || e.code === 9))) finish({ ended: true, error: msg });
+      else finish({ error: msg, code: e && e.code });
+    });
+  });
 }
 
 async function findLiveChat(yt) {
@@ -48,7 +98,7 @@ function toMessage(item, sinceMs, skipBacklog) {
  * Starts the reader. onMessage({author,text}) is called once per new message. Returns { stop() }.
  * `yt` can be given for tests; otherwise the real login is used.
  */
-function startChatReader(onMessage, log = console.log, yt0) {
+function startChatReader(onMessage, log = console.log, yt0, streamOpts) {
   let stopped = false;
   let ytc = null; let chatIdNow = ''; let replyOff = false;
   const seen = new Set();
@@ -82,7 +132,33 @@ function startChatReader(onMessage, log = console.log, yt0) {
       if (quotaLogged) { log('(chat reader: quota is back, reading the chat again)'); quotaLogged = false; }
       log(`(chat reader on: "${live.title}". Viewer messages will appear here.)`);
       let pageToken; let first = true; let errors = 0; let lastMsgAt = 0;
+      const handle = (item, skipBacklog) => {
+        if (seen.has(item.id)) return;
+        seen.add(item.id);
+        const m = toMessage(item, startedAt - 5000, skipBacklog);
+        if (m) { lastMsgAt = Date.now(); timing.set(m.author, { postedAt: m.postedAt, seenAt: lastMsgAt }); if (m.postedAt) log(`[timing] ${m.author}: message reached this Mac ${secs(lastMsgAt - m.postedAt)} after the viewer posted it`); try { onMessage(m); } catch { /* never stop the reader */ } }
+      };
+      let streaming = STREAM_ON || !!(streamOpts && streamOpts.force);
+      let streamErrors = 0;
+      if (streaming) log('(chat reader: streaming mode, YouTube pushes each message as it arrives)');
       while (!stopped) {
+        if (streaming) {
+          let token = '';
+          try { if (!streamOpts || !streamOpts.noAuth) token = (await oauthClient.getAccessToken()).token; } catch (e) { log(`(chat reader: could not get a YouTube login token: ${e.message}; using the normal look instead)`); streaming = false; continue; }
+          let r;
+          try { r = await streamRound(live.chatId, pageToken, it => handle(it, first), Object.assign({ token }, streamOpts || {})); }
+          catch (e) { r = { error: (e && e.message) || String(e), missing: /Cannot find module/.test(String(e && e.message)) }; }
+          if (r.missing) { log('(chat reader: the streaming packages are missing. On the Mac run: cd ~/gk-automation && npm install @grpc/grpc-js @grpc/proto-loader . Using the normal look meanwhile.)'); streaming = false; continue; }
+          if (r.quota) { await quotaWait(); break; }
+          if (r.ended) { log('(chat reader: that live ended; looking for a new one)'); break; }
+          if (r.error) {
+            if (++streamErrors >= 3) { log(`(chat reader: streaming failed 3 times (${r.error}); using the normal look instead)`); streaming = false; continue; }
+            await sleep(5000); continue;
+          }
+          streamErrors = 0; pageToken = r.next; first = false;
+          await sleep(300);
+          continue;
+        }
         let r;
         try {
           r = await yt.liveChatMessages.list({ liveChatId: live.chatId, part: ['snippet', 'authorDetails'], pageToken, maxResults: 200 });
@@ -95,12 +171,7 @@ function startChatReader(onMessage, log = console.log, yt0) {
           await sleep(20000); continue;
         }
         pageToken = r.data.nextPageToken;
-        for (const item of r.data.items || []) {
-          if (seen.has(item.id)) continue;
-          seen.add(item.id);
-          const m = toMessage(item, startedAt - 5000, first);
-          if (m) { lastMsgAt = Date.now(); timing.set(m.author, { postedAt: m.postedAt, seenAt: lastMsgAt }); if (m.postedAt) log(`[timing] ${m.author}: message reached this Mac ${secs(lastMsgAt - m.postedAt)} after the viewer posted it`); try { onMessage(m); } catch { /* never stop the reader */ } }
-        }
+        for (const item of r.data.items || []) handle(item, first);
         first = false;
         const mine = Date.now() - lastMsgAt < ACTIVE_MS ? FAST_MS : IDLE_MS;
         await sleep(Math.max(Number(r.data.pollingIntervalMillis) || 0, mine));
@@ -131,4 +202,4 @@ function startChatReader(onMessage, log = console.log, yt0) {
   return { stop() { stopped = true; }, say };
 }
 
-module.exports = { startChatReader, toMessage, REPLY_PREFIX };
+module.exports = { startChatReader, toMessage, toRestShape, streamRound, REPLY_PREFIX };
