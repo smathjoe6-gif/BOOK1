@@ -54,6 +54,14 @@ function startChatReader(onMessage, log = console.log, yt0) {
   const seen = new Set();
   const timing = new Map(); // author -> { postedAt, seenAt } of the newest message, for the [timing] lines
   const secs = ms => (ms / 1000).toFixed(1) + 's';
+  // YouTube's daily quota resets at midnight Pacific (about 08:00 London). Instead of giving up for the day, wait and
+  // look again every QUOTA_RETRY_MS, so a live left running overnight starts reading the chat by itself.
+  const QUOTA_RETRY_MS = Number(process.env.ZAHRA_QUOTA_RETRY_SECONDS || 600) * 1000;
+  let quotaLogged = false;
+  const quotaWait = async () => {
+    if (!quotaLogged) { log('(chat reader: YouTube quota used up for now. Waiting, and trying again every 10 minutes; it resets about 08:00 London. Type comments by hand meanwhile.)'); quotaLogged = true; }
+    await sleep(QUOTA_RETRY_MS);
+  };
   (async () => {
     let yt = yt0;
     try { if (!yt) yt = await connectYouTube(); } catch (e) { log(`(chat reader off: could not log in to YouTube: ${e.message})`); return; }
@@ -63,7 +71,7 @@ function startChatReader(onMessage, log = console.log, yt0) {
     while (!stopped) {
       let live;
       try { live = await findLiveChat(yt); } catch (e) {
-        if (/quota/i.test(e.message)) { log('(chat reader stopped: YouTube quota used up for today. Type comments by hand.)'); return; }
+        if (/quota/i.test(e.message)) { await quotaWait(); continue; }
         log(`(chat reader: could not look for the live: ${e.message}; trying again)`); await sleep(30000); continue;
       }
       if (!live) {
@@ -71,6 +79,7 @@ function startChatReader(onMessage, log = console.log, yt0) {
         await sleep(30000); continue;
       }
       chatIdNow = live.chatId;
+      if (quotaLogged) { log('(chat reader: quota is back, reading the chat again)'); quotaLogged = false; }
       log(`(chat reader on: "${live.title}". Viewer messages will appear here.)`);
       let pageToken; let first = true; let errors = 0; let lastMsgAt = 0;
       while (!stopped) {
@@ -80,7 +89,7 @@ function startChatReader(onMessage, log = console.log, yt0) {
           errors = 0;
         } catch (e) {
           const msg = (e && e.message) || String(e);
-          if (/quota/i.test(msg)) { log('(chat reader stopped: YouTube quota used up for today. Type comments by hand.)'); return; }
+          if (/quota/i.test(msg)) { await quotaWait(); break; } // back to looking for the live after the wait
           if (/liveChatEnded|live chat is no longer live|not found/i.test(msg)) { log('(chat reader: that live ended; looking for a new one)'); break; }
           if (++errors >= 5) { log(`(chat reader stopped after 5 errors: ${msg})`); return; }
           await sleep(20000); continue;
