@@ -42,6 +42,7 @@ const OBS_SCENE = process.env.ZAHRA_OBS_SCENE || "Zahra's voice";
 const OBS_SOURCE = process.env.ZAHRA_OBS_SOURCE || 'Zahra clip';
 const TTS_MODEL = process.env.GEMINI_TTS_MODEL || 'gemini-2.5-flash-preview-tts';
 const BRAIN_FILE = process.env.ZAHRA_BRAIN_FILE || path.join(__dirname, 'zahra-brain.txt');
+const KNOWLEDGE_DIR = process.env.ZAHRA_KNOWLEDGE_DIR || path.join(__dirname, 'knowledge');
 const OUT_FILE = process.env.ZAHRA_OUT_FILE || path.join(__dirname, 'zahra-answer.txt');
 const MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
 const BASE = process.env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com';
@@ -55,6 +56,23 @@ const APPROVED_SOMALI = [
   'Waad ku mahadsan tahay daawashada', 'Na soo raac',
   'Maxaad jeceshahay inaan kuu samayno marka xigta', 'Fikradaada hoos ku reeb',
 ];
+
+// Extra facts for her brain: every *.txt file in zahra-live/knowledge/ (sorted by name) is added after Brain v5.
+// Only PUBLIC facts belong there (nothing private, no prices). Her brain rules still win; a fact that is not in the
+// brain or in these files stays 'I am not sure'. Capped so the answer stays fast on the free tier.
+function loadKnowledge() {
+  let files = [];
+  try { files = fs.readdirSync(KNOWLEDGE_DIR).filter(f => /\.txt$/i.test(f)).sort(); } catch { return { text: '', files: [] }; }
+  let text = ''; const used = [];
+  for (const f of files) {
+    let t = '';
+    try { t = fs.readFileSync(path.join(KNOWLEDGE_DIR, f), 'utf8').trim(); } catch { continue; }
+    if (!t) continue;
+    if (text.length + t.length > 40000) { console.log(`(knowledge file ${f} skipped: too much text; keep the total under 40,000 characters)`); continue; }
+    text += `\n\n--- ${f} ---\n${t}`; used.push(f);
+  }
+  return { text, files: used };
+}
 
 function readKey() {
   if (process.env.GEMINI_API_KEY) return process.env.GEMINI_API_KEY.trim();
@@ -266,6 +284,11 @@ async function main() {
   if (!brain) {
     console.error(`Zahra's brain file is missing or empty: ${BRAIN_FILE}\nSave the text of Brain v5 from Google Drive into that file first.`);
     process.exit(1);
+  }
+  const know = loadKnowledge();
+  if (know.text) {
+    brain += `\n\n=== KNOWLEDGE (facts you may use in answers; the rules above still win; if a question needs a fact that is in neither the brain nor this knowledge, say you are not sure; never invent) ===${know.text}`;
+    console.log(`(knowledge loaded: ${know.files.join(', ')})`);
   }
   const key = readKey();
   if (!key) { console.error('No GEMINI_API_KEY found (set it, or keep it in ~/gk-automation/.env).'); process.exit(1); }
