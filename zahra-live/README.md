@@ -94,3 +94,7 @@ Copy her source clips (.mp4) into `~/gk-automation/zahra-live/sources/` once. Th
 
 Double-click `zahra-live/Start Zahra.command` (in Finder). It updates the code, opens OBS if it is closed, connects to OBS, asks **"Go live now? y"** (and presses Start Streaming for you; if OBS shows a YouTube window click it once), then starts Zahra with her clips, the YouTube chat and automatic answers. **Control + C** stops Zahra and asks **"Stop streaming? y"**. It never changes Private / Unlisted / Public: that stays in YouTube Studio. If OBS has no scene "Zahra's voice" it warns you.
 Chat speed: a look every 8 s when quiet, every 2.5 s for a minute after any message (`ZAHRA_CHAT_POLL_SECONDS`, `ZAHRA_CHAT_FAST_SECONDS`); YouTube's own minimum wait still applies.
+
+## Streaming chat (optional, faster answers)
+
+Set `ZAHRA_CHAT_STREAM=true` before starting (needs `npm install @grpc/grpc-js @grpc/proto-loader` once). YouTube then pushes each chat message to the helper instead of the helper asking every few seconds. It costs about the same quota as a look every 10 seconds (about 1,800 units an hour of the 10,000 a day), so keep lives short. If the packages are missing or streaming fails it falls back to the normal look by itself.
