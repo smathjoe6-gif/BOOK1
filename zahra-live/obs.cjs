@@ -97,4 +97,27 @@ async function stopTalkLoop(obs, { scene, source }) {
   await obs.call('SetInputMute', { inputName: source, inputMuted: false }); // real clips must have sound again
   if (savedDb !== null) await obs.call('SetInputVolume', { inputName: source, inputVolumeDb: savedDb }).catch(() => {});
 }
-module.exports = { connect, playClip, startTalkLoop, stopTalkLoop };
+// Play her spoken answer (a wav file) as its own OBS sound source, so the stream hears ONLY Zahra's voice
+// (no BlackHole, nothing else from the Mac) and Joe hears it on whatever OBS monitoring device is set.
+const VOICE_INPUT = 'Zahra voice';
+async function playVoice(obs, { scene, file }) {
+  const settings = { local_file: file, is_local_file: true, looping: false, close_when_inactive: true, restart_on_activate: true };
+  let exists = true;
+  try { await obs.call('GetInputSettings', { inputName: VOICE_INPUT }); } catch { exists = false; }
+  if (!exists) await obs.call('CreateInput', { sceneName: scene, inputName: VOICE_INPUT, inputKind: 'ffmpeg_source', inputSettings: settings, sceneItemEnabled: true });
+  else await obs.call('SetInputSettings', { inputName: VOICE_INPUT, inputSettings: settings, overlay: true });
+  await obs.call('SetInputAudioMonitorType', { inputName: VOICE_INPUT, monitorType: 'OBS_MONITORING_TYPE_MONITOR_AND_OUTPUT' }).catch(() => {});
+  await obs.call('SetInputMute', { inputName: VOICE_INPUT, inputMuted: false }).catch(() => {});
+  await obs.call('SetInputVolume', { inputName: VOICE_INPUT, inputVolumeDb: 0 }).catch(() => {});
+  await obs.call('TriggerMediaInputAction', { inputName: VOICE_INPUT, mediaAction: 'OBS_WEBSOCKET_MEDIA_INPUT_ACTION_RESTART' });
+  const t0 = Date.now();
+  await new Promise(r => setTimeout(r, 1200));
+  for (;;) {
+    const st = await obs.call('GetMediaInputStatus', { inputName: VOICE_INPUT });
+    const running = ['OBS_MEDIA_INPUT_STATE_PLAYING', 'OBS_MEDIA_INPUT_STATE_OPENING', 'OBS_MEDIA_INPUT_STATE_BUFFERING'].includes(st.mediaState);
+    const dur = Number(st.mediaDuration) || 0;
+    if (!running || (dur > 0 && Date.now() - t0 > dur + 3000) || Date.now() - t0 > 90000) break;
+    await new Promise(r => setTimeout(r, 300));
+  }
+}
+module.exports = { connect, playClip, startTalkLoop, stopTalkLoop, playVoice };
