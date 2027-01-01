@@ -45,8 +45,12 @@ If Google answers 429 (free quota) or asks for billing, it says so and stops: ne
 ## Voice in the live helper
 
 `node zahra-live/zahra.cjs --voice` (or `--voice Puck`) reads every shown answer aloud with Gemini's voice.
-The sound plays on the Mac; with the Multi-Output Device (speakers + BlackHole) as the Mac's output, OBS picks it up
-through Desktop Audio. A 429 / billing answer switches the voice off and Zahra continues as text only.
+Since 1 Jan 2027 the voice is played BY OBS: the helper creates an OBS sound source `Zahra voice` (Media Source, audio only,
+monitor + output) and plays each answer's wav file in it over the WebSocket. The stream hears only her voice; Joe hears it
+through OBS's monitoring device. OBS settings: Settings > Audio > Monitoring Device = Default (follows the JBL or the Mac
+speakers) and Desktop Audio = Disabled (so music / YouTube on the Mac never reach the live). No BlackHole or Multi-Output
+Device is needed any more. `ZAHRA_VOICE_VIA_OBS=false` goes back to `afplay` (the old Multi-Output way); if OBS cannot be
+reached the helper also falls back to `afplay`. A 429 / billing answer switches the voice off and Zahra continues as text only.
 
 ## Answer clips with lip sync (`clip.cjs`)
 

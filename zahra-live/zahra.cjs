@@ -146,6 +146,8 @@ function wavOf(pcm, rate = 24000) {
   h.write('data', 36); h.writeUInt32LE(pcm.length, 40);
   return Buffer.concat([h, pcm]);
 }
+const VOICE_VIA_OBS = process.env.ZAHRA_VOICE_VIA_OBS !== 'false';
+let obsVoiceFailed = false;
 async function speakGemini(key, text, voice = GEM_VOICE || FALLBACK_VOICE_NAME, onPlay = null) {
   if (ttsOff) return false;
   if (process.platform !== 'darwin') { console.log('(voice playback needs a Mac)'); return false; }
@@ -171,10 +173,21 @@ async function speakGemini(key, text, voice = GEM_VOICE || FALLBACK_VOICE_NAME, 
     const b64 = JSON.parse(body).candidates[0].content.parts.find(p => p.inlineData).inlineData.data;
     const file = path.join(os.tmpdir(), `zahra-voice-${Date.now()}.wav`);
     fs.writeFileSync(file, wavOf(Buffer.from(b64, 'base64')));
-    playing = playing.then(() => new Promise(r => {
+    playing = playing.then(async () => {
       if (onPlay) { try { onPlay(); } catch {} } // e.g. start her lips moving at the same moment the voice starts
-      spawn('afplay', [file], { stdio: 'ignore' }).on('close', () => { try { fs.unlinkSync(file); } catch {} r(true); }).on('error', r);
-    }));
+      // Preferred: OBS plays the voice itself (stream hears only her voice; Joe hears it through OBS monitoring).
+      if (VOICE_VIA_OBS && !obsVoiceFailed) {
+        try {
+          const obs = await obsConnect();
+          await obs.playVoice(obsConn, { scene: OBS_SCENE, file });
+          try { fs.unlinkSync(file); } catch {}
+          return true;
+        } catch (e) { obsConn = null; obsVoiceFailed = true; console.log(`(voice through OBS failed: ${e.message}. Using the Mac speakers instead.)`); }
+      }
+      return new Promise(r => {
+        spawn('afplay', [file], { stdio: 'ignore' }).on('close', () => { try { fs.unlinkSync(file); } catch {} r(true); }).on('error', () => r(true));
+      });
+    });
     return playing; // resolves when she has finished speaking
   } catch (e) { console.log(`(voice failed: ${e.message})`); return false; }
 }
