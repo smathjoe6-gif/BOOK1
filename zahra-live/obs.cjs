@@ -47,6 +47,7 @@ function connect(password) {
 // Show the clip source, play the file, wait until it ends, hide the source again.
 async function playClip(obs, { scene, source, file }) {
   const { sceneItemId } = await obs.call('GetSceneItemId', { sceneName: scene, sourceName: source });
+  await obs.call('SetInputMute', { inputName: source, inputMuted: false }).catch(() => {});
   await obs.call('SetInputSettings', { inputName: source, inputSettings: { local_file: file, is_local_file: true, looping: false, close_when_inactive: true, restart_on_activate: true }, overlay: true });
   await obs.call('SetSceneItemEnabled', { sceneName: scene, sceneItemId, sceneItemEnabled: true });
   await obs.call('TriggerMediaInputAction', { inputName: source, mediaAction: 'OBS_WEBSOCKET_MEDIA_INPUT_ACTION_RESTART' });
@@ -63,4 +64,19 @@ async function playClip(obs, { scene, source, file }) {
   }
   await obs.call('SetSceneItemEnabled', { sceneName: scene, sceneItemId, sceneItemEnabled: false });
 }
-module.exports = { connect, playClip };
+// Loop a clip with its sound OFF while her voice speaks (lips move, voice comes from the Gemini voice).
+async function startTalkLoop(obs, { scene, source, file }) {
+  const { sceneItemId } = await obs.call('GetSceneItemId', { sceneName: scene, sourceName: source });
+  await obs.call('SetInputSettings', { inputName: source, inputSettings: { local_file: file, is_local_file: true, looping: true, close_when_inactive: true, restart_on_activate: true }, overlay: true });
+  await obs.call('SetInputMute', { inputName: source, inputMuted: true });
+  await obs.call('SetSceneItemEnabled', { sceneName: scene, sceneItemId, sceneItemEnabled: true });
+  await obs.call('TriggerMediaInputAction', { inputName: source, mediaAction: 'OBS_WEBSOCKET_MEDIA_INPUT_ACTION_RESTART' });
+}
+async function stopTalkLoop(obs, { scene, source }) {
+  const { sceneItemId } = await obs.call('GetSceneItemId', { sceneName: scene, sourceName: source });
+  await obs.call('SetSceneItemEnabled', { sceneName: scene, sceneItemId, sceneItemEnabled: false });
+  await obs.call('TriggerMediaInputAction', { inputName: source, mediaAction: 'OBS_WEBSOCKET_MEDIA_INPUT_ACTION_STOP' }).catch(() => {});
+  await obs.call('SetInputSettings', { inputName: source, inputSettings: { looping: false }, overlay: true });
+  await obs.call('SetInputMute', { inputName: source, inputMuted: false }); // real clips must have sound again
+}
+module.exports = { connect, playClip, startTalkLoop, stopTalkLoop };

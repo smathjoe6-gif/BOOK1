@@ -225,12 +225,32 @@ async function noClipFits(key, text) {
   if (FALLBACK_VOICE && !ttsOff) {
     console.log(`(no clip fits: she says it aloud in her voice${queued ? '; saved to make a real clip later' : ''})`);
     const done = await speakGemini(key, text, FALLBACK_VOICE_NAME);
-    if (done) { await done; return; }
+    if (done) {
+      const loopFile = TALK_LOOP ? (clipPath('talking') || clipPath('who_are_you') || clipPath('welcome')) : '';
+      const on = loopFile ? await startTalkLoop(loopFile) : false; // her lips move (no sound) while the voice speaks
+      await done;
+      if (on) await stopTalkLoop();
+      return;
+    }
   } else if (queued) console.log('(no clip fits: saved to make a real clip later)');
   const fb = clipPath('not_sure');
   if (!fb) { console.log('(no clip fits: the text stays on screen only)'); return; }
   console.log('(no clip fits and no voice: playing the "not sure" clip)');
   await playFileInObs(fb);
+}
+const TALK_LOOP = CLIPS && process.env.ZAHRA_NO_TALK_LOOP !== 'true';
+async function obsConnect() {
+  const obs = require('./obs.cjs');
+  if (!obsConn) obsConn = await obs.connect(process.env.OBS_WEBSOCKET_PASSWORD || readEnv('OBS_WEBSOCKET_PASSWORD'));
+  return obs;
+}
+async function startTalkLoop(file) {
+  try { const obs = await obsConnect(); console.log(`(her lips move: looping ${path.basename(file)} with the sound off)`); await obs.startTalkLoop(obsConn, { scene: OBS_SCENE, source: OBS_SOURCE, file }); return true; }
+  catch (e) { obsConn = null; console.log(`(talking loop not started: ${e.message})`); return false; }
+}
+async function stopTalkLoop() {
+  try { const obs = await obsConnect(); await obs.stopTalkLoop(obsConn, { scene: OBS_SCENE, source: OBS_SOURCE }); }
+  catch (e) { obsConn = null; console.log(`(talking loop not stopped: ${e.message})`); }
 }
 async function playFileInObs(file) {
   if (!file) return;
