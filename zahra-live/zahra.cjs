@@ -171,14 +171,20 @@ async function pickClip(key, answer) {
   } catch { return null; }
 }
 let obsConn = null;
-async function playInObs(key, answer) {
+// Step 1: choose the clip for the answer (one quick Gemini call). Step 2: play it. They are split so the
+// answer text and the clip can start at the same moment instead of the clip starting seconds after the text.
+async function chooseClip(key, answer) {
   let file = await pickClip(key, answer);
   if (!file) {
     const fb = clipPath('not_sure');
-    if (!fb) { console.log('(no clip fits: the text stays on screen only)'); return; }
+    if (!fb) { console.log('(no clip fits: the text stays on screen only)'); return null; }
     console.log('(no clip fits: playing the "not sure" clip)');
     file = fb;
   }
+  return file;
+}
+async function playFileInObs(file) {
+  if (!file) return;
   try {
     const obs = require('./obs.cjs');
     if (!obsConn) obsConn = await obs.connect(process.env.OBS_WEBSOCKET_PASSWORD || readEnv('OBS_WEBSOCKET_PASSWORD'));
@@ -186,6 +192,7 @@ async function playInObs(key, answer) {
     await obs.playClip(obsConn, { scene: OBS_SCENE, source: OBS_SOURCE, file });
   } catch (e) { obsConn = null; console.log(`(clip not played: ${e.message})`); }
 }
+async function playInObs(key, answer) { return playFileInObs(await chooseClip(key, answer)); }
 function readEnv(name) {
   try {
     for (const line of fs.readFileSync(path.join(os.homedir(), 'gk-automation', '.env'), 'utf8').split('\n')) {
@@ -277,12 +284,13 @@ async function main() {
     }
     history.push({ role: 'model', parts: [{ text: finalText }] });
     while (history.length > 12) history.splice(0, 2);
+    const clipFile = CLIPS ? await chooseClip(key, finalText) : null; // chosen BEFORE the text is shown, so text and clip start together
     fs.writeFileSync(OUT_FILE, (name ? `@${name} ` : '') + finalText + '\n', 'utf8');
     console.log(`Shown -> ${OUT_FILE}\n`);
     if (CHAT_REPLY && got.src === 'chat' && chatReader) chatReader.say(name, finalText).then(ok => { if (ok) console.log('(answer also written in the YouTube chat)'); });
     if (SPEAK) say(finalText);
     if (GEM_VOICE) speakGemini(key, finalText);
-    if (CLIPS) await playInObs(key, finalText);
+    if (CLIPS) await playFileInObs(clipFile);
   }
   reader.close();
   if (CHAT) process.exit(0); // the chat reader's timers would keep the program alive
