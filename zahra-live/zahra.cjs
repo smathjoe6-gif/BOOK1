@@ -10,6 +10,9 @@
  *   node zahra.cjs --speak    also reads the English part aloud with the Mac voice
  *   node zahra.cjs --clips    picks the matching made clip (zahra-live/clips/<name>.mp4) and plays it in OBS
  *                             (OBS WebSocket on; see README). Use it INSTEAD of --voice: the clip has her voice.
+ *                             (answers with no matching clip are said aloud in Gemini's voice instead, and saved in
+ *                             clips/learn-queue.json; `node make-learned.cjs --video <her clip>` makes clips for them later.
+ *                             ZAHRA_NO_FALLBACK_VOICE=true turns the spoken fallback off.)
  *   node zahra.cjs --chat     also reads the YouTube live chat of the broadcast that is live now (read only) and answers it
  *                             her answer is also written into the chat as 'Zahra (AI): @name ...' (--no-chat-reply turns that off)
  *   node zahra.cjs --voice    reads it aloud with Gemini's voice (free tier; --voice Puck picks another)
@@ -25,8 +28,11 @@ const args = process.argv.slice(2);
 const AUTO = args.includes('--auto');
 const SPEAK = args.includes('--speak') || process.env.ZAHRA_SPEAK === 'true';
 const VI = args.indexOf('--voice');
-const GEM_VOICE = VI >= 0 ? (args[VI + 1] && !args[VI + 1].startsWith('--') ? args[VI + 1] : (process.env.ZAHRA_VOICE || 'Kore')) : '';
+const VOICE_NAME = VI >= 0 ? (args[VI + 1] && !args[VI + 1].startsWith('--') ? args[VI + 1] : (process.env.ZAHRA_VOICE || 'Kore')) : '';
+const GEM_VOICE = VOICE_NAME; // voice for --voice answers
+const FALLBACK_VOICE_NAME = VOICE_NAME || process.env.ZAHRA_VOICE || 'Kore';
 const CLIPS = args.includes('--clips');
+const FALLBACK_VOICE = CLIPS && process.env.ZAHRA_NO_FALLBACK_VOICE !== 'true'; // no clip fits -> say it aloud
 const CHAT = args.includes('--chat');
 const CHAT_REPLY = CHAT && !args.includes('--no-chat-reply'); // answers to chat messages are also written into the chat
 const CLIP_DIR = process.env.ZAHRA_CLIP_DIR || path.join(__dirname, 'clips');
@@ -122,18 +128,18 @@ function wavOf(pcm, rate = 24000) {
   h.write('data', 36); h.writeUInt32LE(pcm.length, 40);
   return Buffer.concat([h, pcm]);
 }
-async function speakGemini(key, text) {
-  if (ttsOff) return;
-  if (process.platform !== 'darwin') { console.log('(voice playback needs a Mac)'); return; }
+async function speakGemini(key, text, voice = GEM_VOICE || FALLBACK_VOICE_NAME) {
+  if (ttsOff) return false;
+  if (process.platform !== 'darwin') { console.log('(voice playback needs a Mac)'); return false; }
   const t = speakable(text);
-  if (!t) return;
+  if (!t) return false;
   try {
     const res = await fetch(`${BASE}/v1beta/models/${TTS_MODEL}:generateContent`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
       body: JSON.stringify({
         contents: [{ parts: [{ text: t }] }],
-        generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: GEM_VOICE } } } },
+        generationConfig: { responseModalities: ['AUDIO'], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: voice } } } },
       }),
     });
     const body = await res.text();
@@ -142,7 +148,7 @@ async function speakGemini(key, text) {
         ttsOff = true;
         console.log(`(voice stopped: Gemini answered ${res.status}. Text only from now on. Do NOT turn billing on.)`);
       } else console.log(`(voice failed: ${res.status})`);
-      return;
+      return false;
     }
     const b64 = JSON.parse(body).candidates[0].content.parts.find(p => p.inlineData).inlineData.data;
     const file = path.join(os.tmpdir(), `zahra-voice-${Date.now()}.wav`);
@@ -150,15 +156,33 @@ async function speakGemini(key, text) {
     playing = playing.then(() => new Promise(r => {
       spawn('afplay', [file], { stdio: 'ignore' }).on('close', () => { try { fs.unlinkSync(file); } catch {} r(); }).on('error', r);
     }));
-  } catch (e) { console.log(`(voice failed: ${e.message})`); }
+    return playing; // resolves when she has finished speaking
+  } catch (e) { console.log(`(voice failed: ${e.message})`); return false; }
+}
+
+// Answers no clip fits are saved here so the clip maker can turn them into real lip-synced clips later
+// (`node make-learned.cjs --video <her clip>`), which then show up in pickClip() by themselves.
+const QUEUE_FILE = path.join(CLIP_DIR, 'learn-queue.json');
+const LEARNED_FILE = path.join(CLIP_DIR, 'learned.json');
+function readJson(f, d) { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return d; } }
+function queueForClip(text) {
+  if (!text || text === NOT_SURE || text === NO_PRICE) return false;
+  try {
+    const q = readJson(QUEUE_FILE, []);
+    if (q.some(x => x.text === text) || readJson(LEARNED_FILE, []).some(x => x.text === text)) return false;
+    q.push({ text, at: new Date().toISOString() });
+    fs.mkdirSync(CLIP_DIR, { recursive: true });
+    fs.writeFileSync(QUEUE_FILE, JSON.stringify(q.slice(-200), null, 2));
+    return true;
+  } catch { return false; }
 }
 
 // --clips: pick the made clip whose text fits the answer best (Gemini picks, free), play it in OBS.
 async function pickClip(key, answer) {
-  const list = JSON.parse(fs.readFileSync(path.join(__dirname, 'answers.json'), 'utf8'))
+  const list = [...JSON.parse(fs.readFileSync(path.join(__dirname, 'answers.json'), 'utf8')), ...readJson(LEARNED_FILE, [])]
     .filter(a => clipPath(a.name));
   if (!list.length) return null;
-  const prompt = `A viewer was answered with this text:\n"${answer}"\n\nPick the ONE prepared clip whose spoken text best fits that answer. Reply with only its name, or NONE if none fits.\n\n` + list.map(a => `${a.name}: ${a.text}`).join('\n');
+  const prompt = `A viewer was answered with this text:\n"${answer}"\n\nPick a prepared clip ONLY if its spoken text says essentially the same thing as that answer (same topic and same meaning; a greeting or an introduction of herself may use the welcome or who_are_you clip). If the answer says something different or gives new advice, reply NONE. Reply with only the clip name, or NONE.\n\n` + list.map(a => `${a.name}: ${a.text}`).join('\n');
   try {
     const res = await fetch(`${BASE}/v1beta/models/${MODEL}:generateContent`, {
       method: 'POST', headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
@@ -174,14 +198,21 @@ let obsConn = null;
 // Step 1: choose the clip for the answer (one quick Gemini call). Step 2: play it. They are split so the
 // answer text and the clip can start at the same moment instead of the clip starting seconds after the text.
 async function chooseClip(key, answer) {
-  let file = await pickClip(key, answer);
-  if (!file) {
-    const fb = clipPath('not_sure');
-    if (!fb) { console.log('(no clip fits: the text stays on screen only)'); return null; }
-    console.log('(no clip fits: playing the "not sure" clip)');
-    file = fb;
-  }
-  return file;
+  return await pickClip(key, answer); // null = no recorded clip says this: the caller speaks it instead
+}
+// No recorded clip says this answer. Say it aloud in her voice (text is already on screen), remember it for the
+// clip maker, and only if the voice is not available (quota) fall back to the old 'not sure' clip.
+async function noClipFits(key, text) {
+  const queued = queueForClip(text);
+  if (FALLBACK_VOICE && !ttsOff) {
+    console.log(`(no clip fits: she says it aloud in her voice${queued ? '; saved to make a real clip later' : ''})`);
+    const done = await speakGemini(key, text, FALLBACK_VOICE_NAME);
+    if (done) { await done; return; }
+  } else if (queued) console.log('(no clip fits: saved to make a real clip later)');
+  const fb = clipPath('not_sure');
+  if (!fb) { console.log('(no clip fits: the text stays on screen only)'); return; }
+  console.log('(no clip fits and no voice: playing the "not sure" clip)');
+  await playFileInObs(fb);
 }
 async function playFileInObs(file) {
   if (!file) return;
@@ -192,7 +223,6 @@ async function playFileInObs(file) {
     await obs.playClip(obsConn, { scene: OBS_SCENE, source: OBS_SOURCE, file });
   } catch (e) { obsConn = null; console.log(`(clip not played: ${e.message})`); }
 }
-async function playInObs(key, answer) { return playFileInObs(await chooseClip(key, answer)); }
 function readEnv(name) {
   try {
     for (const line of fs.readFileSync(path.join(os.homedir(), 'gk-automation', '.env'), 'utf8').split('\n')) {
@@ -290,7 +320,7 @@ async function main() {
     if (CHAT_REPLY && got.src === 'chat' && chatReader) chatReader.say(name, finalText).then(ok => { if (ok) console.log('(answer also written in the YouTube chat)'); });
     if (SPEAK) say(finalText);
     if (GEM_VOICE) speakGemini(key, finalText);
-    if (CLIPS) await playFileInObs(clipFile);
+    if (CLIPS) { if (clipFile) await playFileInObs(clipFile); else await noClipFits(key, finalText); }
   }
   reader.close();
   if (CHAT) process.exit(0); // the chat reader's timers would keep the program alive
