@@ -4,7 +4,7 @@
  * (token.json, the same login the Mac script uses) and hands every new viewer message to a callback.
  * Used by zahra.cjs --chat. Read only: nothing is ever written to the chat.
  *
- * YouTube quota: one poll costs 5 units. Quiet chat = a look every 8 s (about 2,250 units an hour); for a minute after any
+ * YouTube quota: one poll costs 5 units. Quiet chat = a look every 4 s (about 4,500 units an hour; set ZAHRA_CHAT_POLL_SECONDS=8 for long lives); for a minute after any
  * message a look every 2.5 s (YouTube's own minimum wait still applies). The day allows 10,000 units and uploads share it.
  * ZAHRA_CHAT_POLL_SECONDS (quiet) and ZAHRA_CHAT_FAST_SECONDS (busy) change the two speeds.
  */
@@ -13,7 +13,7 @@ const { pathToFileURL } = require('url');
 
 // Quiet chat: look every IDLE_MS. Right after a message (ACTIVE_MS window) look every FAST_MS, so a conversation feels quick.
 // YouTube also says how soon it may be asked again (pollingIntervalMillis); that is never undercut.
-const IDLE_MS = Math.max(4, Number(process.env.ZAHRA_CHAT_POLL_SECONDS) || 8) * 1000;
+const IDLE_MS = Math.max(4, Number(process.env.ZAHRA_CHAT_POLL_SECONDS) || 4) * 1000;
 const FAST_MS = Math.max(2, Number(process.env.ZAHRA_CHAT_FAST_SECONDS) || 2.5) * 1000;
 const ACTIVE_MS = 60 * 1000;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -41,7 +41,7 @@ function toMessage(item, sinceMs, skipBacklog) {
   if (text.startsWith(REPLY_PREFIX)) return null; // Zahra's own reply
   if (skipBacklog && Date.parse(sn.publishedAt || '') < sinceMs) return null; // said before the helper started
   const author = String((item.authorDetails && item.authorDetails.displayName) || '').replace(/^@/, '').replace(/:/g, ' ').trim();
-  return { id: item.id, author, text: text.slice(0, 300) };
+  return { id: item.id, author, text: text.slice(0, 300), postedAt: Date.parse(sn.publishedAt || '') || 0 };
 }
 
 /*
@@ -52,6 +52,8 @@ function startChatReader(onMessage, log = console.log, yt0) {
   let stopped = false;
   let ytc = null; let chatIdNow = ''; let replyOff = false;
   const seen = new Set();
+  const timing = new Map(); // author -> { postedAt, seenAt } of the newest message, for the [timing] lines
+  const secs = ms => (ms / 1000).toFixed(1) + 's';
   (async () => {
     let yt = yt0;
     try { if (!yt) yt = await connectYouTube(); } catch (e) { log(`(chat reader off: could not log in to YouTube: ${e.message})`); return; }
@@ -88,7 +90,7 @@ function startChatReader(onMessage, log = console.log, yt0) {
           if (seen.has(item.id)) continue;
           seen.add(item.id);
           const m = toMessage(item, startedAt - 5000, first);
-          if (m) { lastMsgAt = Date.now(); try { onMessage(m); } catch { /* never stop the reader */ } }
+          if (m) { lastMsgAt = Date.now(); timing.set(m.author, { postedAt: m.postedAt, seenAt: lastMsgAt }); if (m.postedAt) log(`[timing] ${m.author}: message reached this Mac ${secs(lastMsgAt - m.postedAt)} after the viewer posted it`); try { onMessage(m); } catch { /* never stop the reader */ } }
         }
         first = false;
         const mine = Date.now() - lastMsgAt < ACTIVE_MS ? FAST_MS : IDLE_MS;
@@ -103,9 +105,12 @@ function startChatReader(onMessage, log = console.log, yt0) {
     let t = String(text || '').replace(/\s+/g, ' ').trim();
     const head = REPLY_PREFIX + (author ? `@${author} ` : '');
     if (head.length + t.length > 200) t = t.slice(0, 200 - head.length - 1).replace(/\s\S*$/, '') + '…';
+    const t0 = Date.now(); const tm = timing.get(author);
     try {
       const r = await ytc.liveChatMessages.insert({ part: ['snippet'], requestBody: { snippet: { liveChatId: chatIdNow, type: 'textMessageEvent', textMessageDetails: { messageText: head + t } } } });
       if (r && r.data && r.data.id) seen.add(r.data.id);
+      const t1 = Date.now(); const pub = Date.parse((r && r.data && r.data.snippet && r.data.snippet.publishedAt) || '') || 0;
+      log(`[timing] ${author}: answer thought for ${tm ? secs(t0 - tm.seenAt) : '?'}; writing it into the chat took ${secs(t1 - t0)}${pub && tm && tm.postedAt ? `; YouTube stamped the answer ${secs(pub - tm.postedAt)} after the viewer's message` : ''}${tm && tm.postedAt ? `; total until the answer was in the chat: ${secs(t1 - tm.postedAt)}` : ''}`);
       return true;
     } catch (e) {
       const msg = (e && e.message) || String(e);
