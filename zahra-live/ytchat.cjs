@@ -4,7 +4,7 @@
  * (token.json, the same login the Mac script uses) and hands every new viewer message to a callback.
  * Used by zahra.cjs --chat. Read only: nothing is ever written to the chat.
  *
- * YouTube quota: one poll costs 5 units. Quiet chat = a look every 8 s (about 2,250 units an hour); for a minute after any
+ * YouTube quota: one poll costs 5 units. Quiet chat = a look every 4 s (about 4,500 units an hour; set ZAHRA_CHAT_POLL_SECONDS=8 for long lives); for a minute after any
  * message a look every 2.5 s (YouTube's own minimum wait still applies). The day allows 10,000 units and uploads share it.
  * ZAHRA_CHAT_POLL_SECONDS (quiet) and ZAHRA_CHAT_FAST_SECONDS (busy) change the two speeds.
  */
@@ -13,7 +13,7 @@ const { pathToFileURL } = require('url');
 
 // Quiet chat: look every IDLE_MS. Right after a message (ACTIVE_MS window) look every FAST_MS, so a conversation feels quick.
 // YouTube also says how soon it may be asked again (pollingIntervalMillis); that is never undercut.
-const IDLE_MS = Math.max(4, Number(process.env.ZAHRA_CHAT_POLL_SECONDS) || 8) * 1000;
+const IDLE_MS = Math.max(4, Number(process.env.ZAHRA_CHAT_POLL_SECONDS) || 4) * 1000;
 const FAST_MS = Math.max(2, Number(process.env.ZAHRA_CHAT_FAST_SECONDS) || 2.5) * 1000;
 const ACTIVE_MS = 60 * 1000;
 const sleep = ms => new Promise(r => setTimeout(r, ms));
