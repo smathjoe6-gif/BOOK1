@@ -5,5 +5,6 @@
 cd ~/gk-automation || { echo "Folder ~/gk-automation not found"; read -r; exit 1; }
 git pull -q
 pgrep -x OBS >/dev/null || open -a OBS
-node zahra-live/start.cjs
+# caffeinate keeps the Mac awake while she runs (a live left on overnight must not sleep)
+caffeinate -dims node zahra-live/start.cjs
 echo; echo "Finished. You can close this window."; read -r -t 5
