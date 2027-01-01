@@ -146,7 +146,7 @@ function wavOf(pcm, rate = 24000) {
   h.write('data', 36); h.writeUInt32LE(pcm.length, 40);
   return Buffer.concat([h, pcm]);
 }
-async function speakGemini(key, text, voice = GEM_VOICE || FALLBACK_VOICE_NAME) {
+async function speakGemini(key, text, voice = GEM_VOICE || FALLBACK_VOICE_NAME, onPlay = null) {
   if (ttsOff) return false;
   if (process.platform !== 'darwin') { console.log('(voice playback needs a Mac)'); return false; }
   const t = speakable(text);
@@ -172,6 +172,7 @@ async function speakGemini(key, text, voice = GEM_VOICE || FALLBACK_VOICE_NAME) 
     const file = path.join(os.tmpdir(), `zahra-voice-${Date.now()}.wav`);
     fs.writeFileSync(file, wavOf(Buffer.from(b64, 'base64')));
     playing = playing.then(() => new Promise(r => {
+      if (onPlay) { try { onPlay(); } catch {} } // e.g. start her lips moving at the same moment the voice starts
       spawn('afplay', [file], { stdio: 'ignore' }).on('close', () => { try { fs.unlinkSync(file); } catch {} r(true); }).on('error', r);
     }));
     return playing; // resolves when she has finished speaking
@@ -224,12 +225,11 @@ async function noClipFits(key, text) {
   const queued = queueForClip(text);
   if (FALLBACK_VOICE && !ttsOff) {
     console.log(`(no clip fits: she says it aloud in her voice${queued ? '; saved to make a real clip later' : ''})`);
-    const done = await speakGemini(key, text, FALLBACK_VOICE_NAME);
+    const loopFile = TALK_LOOP ? (clipPath('talking') || clipPath('who_are_you') || clipPath('welcome')) : '';
+    let loopStarted = null;
+    const done = await speakGemini(key, text, FALLBACK_VOICE_NAME, loopFile ? () => { loopStarted = startTalkLoop(loopFile); } : null); // resolves when she has finished speaking
     if (done) {
-      const loopFile = TALK_LOOP ? (clipPath('talking') || clipPath('who_are_you') || clipPath('welcome')) : '';
-      const on = loopFile ? await startTalkLoop(loopFile) : false; // her lips move (no sound) while the voice speaks
-      await done;
-      if (on) await stopTalkLoop();
+      if (loopStarted && await loopStarted) await stopTalkLoop();
       return;
     }
   } else if (queued) console.log('(no clip fits: saved to make a real clip later)');
