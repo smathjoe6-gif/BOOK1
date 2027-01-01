@@ -172,7 +172,7 @@ async function speakGemini(key, text, voice = GEM_VOICE || FALLBACK_VOICE_NAME) 
     const file = path.join(os.tmpdir(), `zahra-voice-${Date.now()}.wav`);
     fs.writeFileSync(file, wavOf(Buffer.from(b64, 'base64')));
     playing = playing.then(() => new Promise(r => {
-      spawn('afplay', [file], { stdio: 'ignore' }).on('close', () => { try { fs.unlinkSync(file); } catch {} r(); }).on('error', r);
+      spawn('afplay', [file], { stdio: 'ignore' }).on('close', () => { try { fs.unlinkSync(file); } catch {} r(true); }).on('error', r);
     }));
     return playing; // resolves when she has finished speaking
   } catch (e) { console.log(`(voice failed: ${e.message})`); return false; }
